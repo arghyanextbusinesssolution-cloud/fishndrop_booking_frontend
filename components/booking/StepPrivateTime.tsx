@@ -42,7 +42,7 @@ export const StepPrivateTime = ({
   selectedTime,
 }: StepPrivateTimeProps) => {
   const [durationHours, setDurationHours] = useState<number>(initialDurationHours || 5);
-  const [maxCapacity, setMaxCapacity] = useState<number>(40);
+  const [maxCapacity, setMaxCapacity] = useState<number>(30);
   const [perGuestPrice, setPerGuestPrice] = useState<number>(50);
   const [extraHourPrice, setExtraHourPrice] = useState<number>(125);
   const [minDepositAmount, setMinDepositAmount] = useState<number>(300);

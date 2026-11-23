@@ -51,7 +51,7 @@ export default function AdminSettingsPage() {
   const [platformFixedFee, setPlatformFixedFee] = useState<number>(0.0);
   const [feeMode, setFeeMode] = useState<"customer_paid" | "promoter_paid">("customer_paid");
   const [perGuestPrice, setPerGuestPrice] = useState<number>(50);
-  const [maxGuestCapacity, setMaxGuestCapacity] = useState<number>(40);
+  const [maxGuestCapacity, setMaxGuestCapacity] = useState<number>(30);
   const [djPrice, setDjPrice] = useState<number>(300);
   const [photographerBasePrice, setPhotographerBasePrice] = useState<number>(300);
   const [photographerExtraHourPrice, setPhotographerExtraHourPrice] = useState<number>(150);
@@ -68,7 +68,7 @@ export default function AdminSettingsPage() {
         setPlatformFixedFee(s.platformFixedFee ?? 0.0);
         setFeeMode(s.feeMode ?? "customer_paid");
         setPerGuestPrice(s.perGuestPrice ?? 50);
-        setMaxGuestCapacity(s.maxGuestCapacity ?? 40);
+        setMaxGuestCapacity(s.maxGuestCapacity ?? 30);
         setDjPrice(s.djPrice ?? 300);
         setPhotographerBasePrice(s.photographerBasePrice ?? 300);
         setPhotographerExtraHourPrice(s.photographerExtraHourPrice ?? 150);
@@ -248,7 +248,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setMaxGuestCapacity(parseInt(e.target.value) || 40)}
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A]"
               />
-              <p className="text-[11px] text-white/40 mt-1.5">Current specification: Maximum 40 guests</p>
+              <p className="text-[11px] text-white/40 mt-1.5">Venue capacity: 25 seated / 30 standing — set this to 30</p>
             </div>
           </div>
         </div>

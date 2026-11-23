@@ -140,6 +140,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { icon: PartyPopper, label: "Celebrations", href: "/admin/celebrations" },
     { icon: Users, label: "Users", href: "/admin/users" },
     { icon: Database, label: "Data Center", href: "/admin/data-center" },
+    ...(isOwnerOrAdmin ? [{ icon: History, label: "Audit Log", href: "/admin/audit-log" }] : []),
     { icon: ShieldCheck, label: "Verify Promoters", href: "/admin/promoters" },
     { icon: BarChart3, label: "Events", href: "/admin/events-overview" },
     { icon: Percent, label: "Commission", href: "/admin/commission" },

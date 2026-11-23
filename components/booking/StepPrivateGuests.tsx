@@ -55,7 +55,7 @@ interface Props {
 
 export const StepPrivateGuests = ({ onNext, date, initialGuests }: Props) => {
   const [guests, setGuests] = useState(Math.max(MIN_PRIVATE_GUESTS, initialGuests || MIN_PRIVATE_GUESTS));
-  const [maxCapacity, setMaxCapacity] = useState(40);
+  const [maxCapacity, setMaxCapacity] = useState(30);
   const [perGuestPrice, setPerGuestPrice] = useState(50);
   const holdRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const bumpControls = useAnimationControls();

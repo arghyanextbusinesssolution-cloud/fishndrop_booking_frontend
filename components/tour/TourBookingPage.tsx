@@ -199,15 +199,20 @@ export function TourBookingPage() {
             </p>
           </div>
 
-          {/* Desktop Video Player (Muted, Speaker removed) */}
-          <div className="relative rounded-3xl overflow-hidden border border-[#C8A96A]/25 shadow-[0_20px_80px_rgba(0,0,0,0.8)] bg-black/60 group">
+          {/* Desktop Video Player (Muted, Speaker removed)
+              Whole frame always visible: never cropped (object-contain) and never taller than the screen —
+              the box width is capped so its 16:9 height fits the viewport below the navbar. */}
+          <div
+            className="relative mx-auto w-full rounded-3xl overflow-hidden border border-[#C8A96A]/25 shadow-[0_20px_80px_rgba(0,0,0,0.8)] bg-black group"
+            style={{ maxWidth: "min(100%, calc((100vh - 180px) * 16 / 9))" }}
+          >
             <video
               ref={desktopVideoRef}
               autoPlay
               loop
               muted
               playsInline
-              className="w-full aspect-video object-cover brightness-[0.9] transition-all duration-700"
+              className="w-full aspect-video object-contain bg-black brightness-[0.9] transition-all duration-700"
             >
               <source src="/banner_video.mp4" type="video/mp4" />
               <img
