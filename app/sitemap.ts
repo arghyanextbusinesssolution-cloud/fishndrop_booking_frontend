@@ -24,9 +24,19 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" }
 ];
 
+// Rebuilt at most once an hour (events added after a deploy appear within the hour)
+export const revalidate = 3600;
+
+/** Never let a slow / unreachable API hold up the build (Next gives up after 60 s and fails the deploy). */
+const EVENTS_TIMEOUT_MS = 10_000;
+
 const getEventEntries = async (): Promise<MetadataRoute.Sitemap> => {
   try {
-    const res = await fetch(`${API}/events/public`, { next: { revalidate: 3600 } });
+    // fields=sitemap → just slug + updatedAt (the full list is ~3 MB)
+    const res = await fetch(`${API}/events/public?fields=sitemap`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(EVENTS_TIMEOUT_MS)
+    });
     if (!res.ok) return [];
     const json = await res.json();
     const events: { slug?: string; updatedAt?: string }[] = json.events || json.data || [];
@@ -39,7 +49,7 @@ const getEventEntries = async (): Promise<MetadataRoute.Sitemap> => {
         priority: 0.7
       }));
   } catch {
-    // API down → still serve the static part of the sitemap
+    // API down or too slow (timed out) → still serve the static part of the sitemap
     return [];
   }
 };
