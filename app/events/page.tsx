@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, Search, Sparkles, Ticket } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Search, Ticket } from "lucide-react";
 import api from "@/lib/axios";
 import { NavBar } from "@/components/shared/NavBar";
 import { Footer } from "@/components/shared/Footer";
+import { PageHero } from "@/components/shared/PageHero";
 import { nyNow, fmt12 } from "@/components/events/EventFormPickers";
 
 interface PublicTier {
@@ -89,22 +90,16 @@ export default function PublicEventsPage() {
   }, [events, query, filter]);
 
   return (
-    <div className="min-h-screen bg-[#070B09] text-white flex flex-col">
+    <div className="min-h-screen bg-[#071912] text-white flex flex-col overflow-x-hidden">
       <NavBar />
 
-      {/* Hero */}
-      <section className="relative pt-32 md:pt-40 pb-10 px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(200,169,106,0.18),transparent_60%)] pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold tracking-[0.3em] text-[#C8A96A]">
-            <Sparkles className="w-3.5 h-3.5" /> What&apos;s on
-          </span>
-          <h1 className="text-4xl md:text-6xl font-headline italic">Upcoming Events</h1>
-          <p className="text-sm text-white/60 max-w-xl mx-auto">
-            Parties, live music and nights out at Tropica and around New York. Book tickets in a minute and get your QR pass instantly.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="What's On at Tropica"
+        eyebrowIcon="celebration"
+        title="Upcoming"
+        titleItalic="Events & Nights Out"
+        subtitle="Parties, live music and nights out at Tropica and around New York. Book tickets in a minute and get your QR pass instantly."
+      />
 
       {/* Filters */}
       <section className="px-4">

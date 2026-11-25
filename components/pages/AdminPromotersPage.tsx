@@ -223,6 +223,25 @@ export default function AdminPromotersPage({ initialTab }: { initialTab?: "accou
     }
   };
 
+  const handleDeleteEvent = async (id: string, title: string) => {
+    if (
+      !window.confirm(
+        `Permanently delete "${title}"? The public event page and ticket link will stop working. This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    try {
+      const { data } = await api.delete(`/events/${id}`);
+      if (data.success) {
+        toast.success("Event deleted");
+        setEvents((prev) => prev.filter((e) => e._id !== id));
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to delete event");
+    }
+  };
+
   const copyPublicLink = (slug: string) => {
     if (typeof window === "undefined") return;
     const url = `${window.location.origin}/events/${slug}`;
@@ -570,6 +589,17 @@ export default function AdminPromotersPage({ initialTab }: { initialTab?: "accou
                               </button>
                             )}
                           </div>
+                        )}
+
+                        {isAdmin && (
+                          <button
+                            onClick={() => handleDeleteEvent(evt._id, evt.title)}
+                            className="px-3.5 py-2 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/30 text-rose-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 lg:self-end"
+                            title="Permanently delete this event"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
                         )}
 
                         {/* Status Note */}

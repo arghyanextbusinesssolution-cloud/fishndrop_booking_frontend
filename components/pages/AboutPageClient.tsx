@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { NavBar } from "@/components/shared/NavBar";
 import { Footer } from "@/components/shared/Footer";
+import { PageHero } from "@/components/shared/PageHero";
 import { Sparkles, Compass, HeartHandshake, Wine, ArrowRight } from "lucide-react";
 
 export default function AboutPageClient() {
@@ -46,54 +47,12 @@ export default function AboutPageClient() {
     <div className="min-h-screen bg-[#071912] text-[#E5E7EB] font-body selection:bg-[#C8A96A]/30 selection:text-[#C8A96A] overflow-x-hidden">
       <NavBar />
 
-      {/* Hero Section */}
-      <section className="relative w-full min-h-[75vh] flex items-center justify-center pt-28 md:pt-36 pb-20 px-4 overflow-hidden">
-        {/* Ambient background glows & image */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/venue_ambience.jpg"
-            alt="Tropica Sanctuary Ambience"
-            fill
-            className="object-cover brightness-[0.35] scale-105"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#071912]/80 via-[#071912]/60 to-[#071912]" />
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#C8A96A]/10 blur-[130px] rounded-full pointer-events-none" />
-        </div>
-
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="inline-flex items-center gap-2 border border-[#C8A96A]/35 bg-[#C8A96A]/10 px-4 py-1.5 rounded-full mb-6 backdrop-blur-md"
-          >
-            <span className="material-symbols-outlined text-[#E5C77A] text-sm">spa</span>
-            <span className="font-label text-[10px] md:text-xs uppercase tracking-[0.25em] text-[#E5C77A] font-bold">
-              The Story of Tropica
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="font-headline text-4xl sm:text-6xl md:text-7xl text-[#C8A96A] leading-[1.1] mb-6"
-          >
-            A Living Haven of <br />
-            <span className="italic font-light">Elegance & Intimacy</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="font-body text-[#C8A96A]/80 text-base md:text-xl max-w-2xl mx-auto italic leading-relaxed"
-          >
-            Founded with a singular vision: to craft a transcendent urban sanctuary where private dining, botanical wonder, and unforgettable gatherings meet.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="The Story of Tropica"
+        title="A Living Haven of"
+        titleItalic="Elegance & Intimacy"
+        subtitle="Founded with a singular vision: to craft a transcendent urban sanctuary where private dining, botanical wonder, and unforgettable gatherings meet."
+      />
 
       {/* Narrative Section */}
       <section className="py-20 md:py-28 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
