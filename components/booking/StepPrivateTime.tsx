@@ -6,6 +6,7 @@ import { Loader2, AlertCircle, Clock, Calendar, Users, CheckCircle2, ArrowRight 
 import { cn, formatTimeTo12Hour } from "@/lib/utils";
 import axios from "axios";
 import api from "@/lib/axios";
+import { clampCapacity, DEFAULT_VENUE_BASE_PRICE, VENUE_MAX_GUESTS } from "@/lib/venuePricing";
 
 interface StepPrivateTimeProps {
   onNext: (data: { durationHours: number; time: string }) => void;
@@ -42,8 +43,8 @@ export const StepPrivateTime = ({
   selectedTime,
 }: StepPrivateTimeProps) => {
   const [durationHours, setDurationHours] = useState<number>(initialDurationHours || 5);
-  const [maxCapacity, setMaxCapacity] = useState<number>(30);
-  const [perGuestPrice, setPerGuestPrice] = useState<number>(50);
+  const [maxCapacity, setMaxCapacity] = useState<number>(VENUE_MAX_GUESTS);
+  const [venuePrice, setVenuePrice] = useState<number>(DEFAULT_VENUE_BASE_PRICE);
   const [extraHourPrice, setExtraHourPrice] = useState<number>(125);
   const [minDepositAmount, setMinDepositAmount] = useState<number>(300);
 
@@ -58,8 +59,8 @@ export const StepPrivateTime = ({
       try {
         const { data } = await api.get("/bookings/venue-capacity");
         if (data.success) {
-          setMaxCapacity(data.totalCapacity || 40);
-          setPerGuestPrice(data.perGuestPrice || 50);
+          setMaxCapacity(clampCapacity(data.totalCapacity));
+          setVenuePrice(data.venueBasePrice || DEFAULT_VENUE_BASE_PRICE);
           setExtraHourPrice(data.extraHourPrice || 125);
           setMinDepositAmount(data.minDepositAmount || 300);
         }
@@ -113,10 +114,11 @@ export const StepPrivateTime = ({
   const formattedDateString = date ? format(new Date(date), "EEEE, MMMM do, yyyy") : "";
 
   // Live pricing calculations
-  const guestCost = (guests || 1) * perGuestPrice;
+  // Flat venue price for the first 5 hours (guest count doesn't change it) + extra hours
+  const venueCost = venuePrice;
   const extraHours = Math.max(0, durationHours - 5);
   const extraHoursCost = extraHours * extraHourPrice;
-  const totalCost = guestCost + extraHoursCost;
+  const totalCost = venueCost + extraHoursCost;
 
   const confirmBarRef = useRef<HTMLDivElement>(null);
   const [pickedByUser, setPickedByUser] = useState(0);
@@ -198,9 +200,9 @@ export const StepPrivateTime = ({
         <div className="p-4 rounded-2xl bg-gradient-to-r from-[#C8A96A]/15 to-[#C8A96A]/5 border border-[#C8A96A]/30 space-y-1.5">
           <div className="flex justify-between text-xs text-white/70">
             <span className="inline-flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#C8A96A]" /> {guests} guests × ${perGuestPrice}
+              <Users className="w-3.5 h-3.5 text-[#C8A96A]" /> Venue, 5 hours ({guests} guests)
             </span>
-            <span>${guestCost.toLocaleString()}</span>
+            <span>${venueCost.toLocaleString()}</span>
           </div>
           {extraHours > 0 && (
             <div className="flex justify-between text-xs text-white/70">

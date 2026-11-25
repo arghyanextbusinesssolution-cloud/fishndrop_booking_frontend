@@ -28,7 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/authStore";
 import { getStripe } from "@/lib/stripe";
 import { TicketPaymentForm } from "./TicketPaymentForm";
-import { BirthdayPicker } from "@/components/shared/BirthdayPicker";
+import { BirthdayPicker, formatBirthday, isBirthdayValue } from "@/components/shared/BirthdayPicker";
 
 const stripePromise = getStripe();
 
@@ -105,15 +105,9 @@ interface SessionUser {
   dateOfBirth?: string;
 }
 
-/** Latest allowed birth date (13+), as "YYYY-MM-DD" for the date input. */
-const maxDob = (() => {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - 13);
-  return d.toISOString().slice(0, 10);
-})();
-const isDobOk = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= maxDob && v >= "1915-01-01";
-const formatDob = (v: string) =>
-  new Date(`${v}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** Birthday is month + day (the year may be the "no year" placeholder). */
+const isDobOk = (v: string) => isBirthdayValue(v);
+const formatDob = (v: string) => formatBirthday(v);
 
 const errMsg = (err: unknown, fallback: string) => (err instanceof Error && err.message) || fallback;
 
@@ -410,7 +404,7 @@ export function TicketCheckoutModal({ isOpen, onClose, event, lines, subtotal, p
   /** Birthday step: save to the account, then review. */
   const saveDob = async () => {
     if (!isDobOk(dobDraft)) {
-      setError("Please enter a valid date of birth (13+)");
+      setError("Please choose your birthday month and day");
       return;
     }
     setError(null);

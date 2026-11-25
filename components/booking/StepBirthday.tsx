@@ -5,7 +5,7 @@ import { ArrowRight, Gift, PartyPopper } from "lucide-react";
 import api from "@/lib/axios";
 import { useAuthStore } from "@/store/authStore";
 import Cookies from "js-cookie";
-import { BirthdayPicker } from "@/components/shared/BirthdayPicker";
+import { BirthdayPicker, birthdayHasYear } from "@/components/shared/BirthdayPicker";
 import { cn } from "@/lib/utils";
 
 interface StepBirthdayProps {
@@ -44,7 +44,8 @@ export const StepBirthday = ({ onNext, initialDob = "", partyDate }: StepBirthda
   const setAuth = useAuthStore((s) => s.setAuth);
 
   const days = dob && partyDate ? daysFromBirthday(dob, partyDate) : null;
-  const age = dob && partyDate ? ageOnParty(dob, partyDate) : null;
+  // Age only when a real birth year is on file (the picker asks for month + day only)
+  const age = dob && partyDate && birthdayHasYear(dob) ? ageOnParty(dob, partyDate) : null;
   const nearParty = days !== null && Math.abs(days) <= 7;
 
   const handleContinue = async () => {
@@ -82,7 +83,7 @@ export const StepBirthday = ({ onNext, initialDob = "", partyDate }: StepBirthda
         </p>
       </header>
 
-      {/* Calendar */}
+      {/* Month + day */}
       <BirthdayPicker value={dob} onChange={setDob} />
 
       {/* Birthday bonus status */}

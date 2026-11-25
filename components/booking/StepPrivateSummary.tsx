@@ -39,6 +39,7 @@ interface StepPrivateSummaryProps {
 const stripePromise = getStripe();
 
 import { CATERING_LABEL_MAP, CATERING_QUOTE_NOTE, describeDishAmount, formatDishForNotes } from "@/lib/cateringRestaurants";
+import { DEFAULT_VENUE_BASE_PRICE } from "@/lib/venuePricing";
 
 
 const calculateEndTime = (startSlot: string, duration: number): string => {
@@ -60,14 +61,14 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
   const [showPolicyModal, setShowPolicyModal] = useState(false);
   const { setAuth } = useAuthStore();
   const [pricingSettings, setPricingSettings] = useState<{
-    perGuestPrice: number;
+    venueBasePrice: number;
     extraHourPrice: number;
     djPrice: number;
     photographerBasePrice: number;
     photographerExtraHourPrice: number;
     minDepositAmount: number;
   }>({
-    perGuestPrice: 50,
+    venueBasePrice: DEFAULT_VENUE_BASE_PRICE,
     extraHourPrice: 125,
     djPrice: 300,
     photographerBasePrice: 300,
@@ -79,7 +80,7 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
     api.get("/bookings/venue-capacity").then(({ data }) => {
       if (data?.success) {
         setPricingSettings({
-          perGuestPrice: data.perGuestPrice || 50,
+          venueBasePrice: data.venueBasePrice || DEFAULT_VENUE_BASE_PRICE,
           extraHourPrice: data.extraHourPrice || 125,
           djPrice: data.djPrice || 300,
           photographerBasePrice: data.photographerBasePrice || 300,
@@ -95,8 +96,9 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
   const photographerCost = bookingData.needPhotographer
     ? pricingSettings.photographerBasePrice + Math.max(0, (bookingData.photographerHours || 2) - 2) * pricingSettings.photographerExtraHourPrice
     : 0;
-  const guestCost = (bookingData.guests || 1) * pricingSettings.perGuestPrice;
-  const baseCost = guestCost + extraHours + djCost + photographerCost;
+  // Flat venue price for the first 5 hours — the guest count doesn't change it
+  const venueCost = pricingSettings.venueBasePrice;
+  const baseCost = venueCost + extraHours + djCost + photographerCost;
   const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null);
@@ -452,7 +454,7 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
                     <Users className="w-3 h-3 text-[#C8A96A]" /> Guest Count
                   </p>
                   <p className="text-white font-bold text-sm mt-0.5">
-                    {bookingData.guests} Guests <span className="text-[11px] text-[#C8A96A] font-normal">(@ ${pricingSettings.perGuestPrice}/guest)</span>
+                    {bookingData.guests} Guests <span className="text-[11px] text-[#C8A96A] font-normal">(flat venue price)</span>
                   </p>
                 </div>
 
@@ -470,7 +472,7 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
                 <p className="font-label text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-[#1a1c1b]/60 font-bold leading-tight">Total Venue Package</p>
                 <p className="font-headline text-2xl sm:text-4xl text-[#1a1c1b] font-bold tracking-tighter">${finalCost.toFixed(2)}</p>
                 <p className="text-[10px] text-[#1a1c1b]/70 font-semibold mt-0.5">
-                  ${pricingSettings.perGuestPrice}/guest × {bookingData.guests} guests (${(bookingData.guests * pricingSettings.perGuestPrice).toFixed(2)})
+                  Venue, 5 hours (${venueCost.toFixed(2)})
                   {bookingData.durationHours > 5 && ` + ${bookingData.durationHours - 5} extra hrs (${(bookingData.durationHours - 5) * pricingSettings.extraHourPrice})`}
                   {bookingData.needDj && ` + DJ (${pricingSettings.djPrice})`}
                   {bookingData.needPhotographer && ` + Photo (${pricingSettings.photographerBasePrice})`}

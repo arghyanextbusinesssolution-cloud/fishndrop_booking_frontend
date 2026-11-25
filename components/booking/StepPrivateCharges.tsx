@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { Calendar, Clock, Users, Sparkles, Check, ArrowRight, ShieldCheck } from "lucide-react";
 import { formatTimeTo12Hour } from "@/lib/utils";
 import api from "@/lib/axios";
+import { DEFAULT_VENUE_BASE_PRICE } from "@/lib/venuePricing";
 
 interface StepPrivateChargesProps {
   onNext: () => void;
@@ -31,24 +32,25 @@ export const StepPrivateCharges = ({
   guests,
   durationHours,
 }: StepPrivateChargesProps) => {
-  const [perGuestPrice, setPerGuestPrice] = useState<number>(50);
+  const [venuePrice, setVenuePrice] = useState<number>(DEFAULT_VENUE_BASE_PRICE);
   const [extraHourPrice, setExtraHourPrice] = useState<number>(125);
   const [minDepositAmount, setMinDepositAmount] = useState<number>(300);
 
   useEffect(() => {
     api.get("/bookings/venue-capacity").then(({ data }) => {
       if (data?.success) {
-        setPerGuestPrice(data.perGuestPrice || 50);
+        setVenuePrice(data.venueBasePrice || DEFAULT_VENUE_BASE_PRICE);
         setExtraHourPrice(data.extraHourPrice || 125);
         setMinDepositAmount(data.minDepositAmount || 300);
       }
     }).catch(() => {});
   }, []);
 
-  const guestCost = (guests || 1) * perGuestPrice;
+  // Flat venue price for the first 5 hours (guest count doesn't change it) + extra hours
+  const venueCost = venuePrice;
   const extraHours = Math.max(0, durationHours - 5);
   const extraHoursCost = extraHours * extraHourPrice;
-  const totalCharges = guestCost + extraHoursCost;
+  const totalCharges = venueCost + extraHoursCost;
   const depositDue = Math.min(totalCharges, minDepositAmount);
   const balanceRemaining = Math.max(0, totalCharges - depositDue);
 
@@ -70,7 +72,7 @@ export const StepPrivateCharges = ({
           How Much <span className="text-gold-gradient">Charges</span>
         </h2>
         <p className="text-white/60 font-body text-base md:text-lg font-light max-w-2xl">
-          Transparent, per-guest pricing for your private sanctuary buyout. Review your calculated booking charges before choosing your celebration details.
+          One flat price for the whole venue, whatever your group size. Review your calculated booking charges before choosing your celebration details.
         </p>
       </header>
 
@@ -98,7 +100,7 @@ export const StepPrivateCharges = ({
               Private Venue Sanctuary Buyout
             </span>
             <h3 className="font-headline italic text-2xl sm:text-3xl text-white mt-1">
-              {guests} Guests @ ${perGuestPrice}/guest
+              ${venuePrice.toLocaleString()} flat · {guests} Guests
             </h3>
           </div>
           <div className="text-left sm:text-right">
@@ -114,9 +116,9 @@ export const StepPrivateCharges = ({
           <div className="flex items-center justify-between py-2 border-b border-white/5">
             <span className="text-white/80 flex items-center gap-2">
               <Users className="w-4 h-4 text-[#C8A96A]" />
-              Base Guest Charges ({guests} Guests × ${perGuestPrice})
+              Private Venue, 5 Hours (flat, up to 30 guests)
             </span>
-            <span className="text-white font-bold">${guestCost.toLocaleString()}</span>
+            <span className="text-white font-bold">${venueCost.toLocaleString()}</span>
           </div>
 
           <div className="flex items-center justify-between py-2 border-b border-white/5">

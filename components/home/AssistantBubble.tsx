@@ -340,7 +340,7 @@ export function AssistantBubble({ showGreeting = true }: { showGreeting?: boolea
                   <MessageSquareText className="w-4 h-4 shrink-0 text-[#C8A96A]" /> Send a quick inquiry
                 </button>
               </div>
-              <p className="text-[11px] text-white/45 text-center">Up to 25 seated · 30 standing · from $50 per guest</p>
+              <p className="text-[11px] text-white/45 text-center">Up to 25 seated / 30 standing · $800 for 5 hours</p>
             </div>
           )}
 

@@ -30,7 +30,7 @@ interface SystemSettings {
   platformFeePercent: number;
   platformFixedFee: number;
   feeMode: "customer_paid" | "promoter_paid";
-  perGuestPrice: number;
+  venueBasePrice: number;
   maxGuestCapacity: number;
   djPrice: number;
   photographerBasePrice: number;
@@ -50,7 +50,7 @@ export default function AdminSettingsPage() {
   const [platformFeePercent, setPlatformFeePercent] = useState<number>(3.0);
   const [platformFixedFee, setPlatformFixedFee] = useState<number>(0.0);
   const [feeMode, setFeeMode] = useState<"customer_paid" | "promoter_paid">("customer_paid");
-  const [perGuestPrice, setPerGuestPrice] = useState<number>(50);
+  const [venueBasePrice, setVenueBasePrice] = useState<number>(800);
   const [maxGuestCapacity, setMaxGuestCapacity] = useState<number>(30);
   const [djPrice, setDjPrice] = useState<number>(300);
   const [photographerBasePrice, setPhotographerBasePrice] = useState<number>(300);
@@ -67,8 +67,8 @@ export default function AdminSettingsPage() {
         setPlatformFeePercent(s.platformFeePercent ?? 3.0);
         setPlatformFixedFee(s.platformFixedFee ?? 0.0);
         setFeeMode(s.feeMode ?? "customer_paid");
-        setPerGuestPrice(s.perGuestPrice ?? 50);
-        setMaxGuestCapacity(s.maxGuestCapacity ?? 30);
+        setVenueBasePrice(s.venueBasePrice ?? 800);
+        setMaxGuestCapacity(Math.min(s.maxGuestCapacity ?? 30, 30));
         setDjPrice(s.djPrice ?? 300);
         setPhotographerBasePrice(s.photographerBasePrice ?? 300);
         setPhotographerExtraHourPrice(s.photographerExtraHourPrice ?? 150);
@@ -93,7 +93,7 @@ export default function AdminSettingsPage() {
         platformFeePercent,
         platformFixedFee,
         feeMode,
-        perGuestPrice,
+        venueBasePrice,
         maxGuestCapacity,
         djPrice,
         photographerBasePrice,
@@ -130,7 +130,7 @@ export default function AdminSettingsPage() {
         </span>
         <h1 className="text-3xl md:text-4xl font-headline italic text-white">Pricing &amp; Platform Fees</h1>
         <p className="text-xs text-white/60">
-          Configure venue per-guest pricing, promoter ticketing platform fees, and add-on services. All changes are validated and logged with an audit trail.
+          Configure the venue price, promoter ticketing platform fees, and add-on services. All changes are validated and logged with an audit trail.
         </p>
       </header>
 
@@ -204,16 +204,16 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* Section 2: Venue Per-Guest Booking & Capacity Rules */}
+        {/* Section 2: Venue flat price & capacity */}
         <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
           <div className="flex items-center gap-3 pb-4 border-b border-white/10">
             <div className="w-10 h-10 rounded-xl bg-[#C8A96A]/10 border border-[#C8A96A]/30 flex items-center justify-center text-[#C8A96A]">
               <Building className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Private Venue Booking Per-Guest Pricing</h2>
+              <h2 className="text-base font-bold text-white">Private Venue Booking Price</h2>
               <p className="text-xs text-white/50">
-                New pricing model: Base price calculated per guest with hard capacity limit.
+                One flat price for the whole venue for the first 5 hours, whatever the guest count. Extra hours are charged separately below.
               </p>
             </div>
           </div>
@@ -221,19 +221,19 @@ export default function AdminSettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
-                Price Per Guest ($) *
+                Venue Price, 5 Hours ($) *
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-2.5 text-xs text-white/40 font-bold">$</span>
                 <input
                   type="number"
                   min="1"
-                  value={perGuestPrice}
-                  onChange={(e) => setPerGuestPrice(parseFloat(e.target.value) || 50)}
+                  value={venueBasePrice}
+                  onChange={(e) => setVenueBasePrice(parseFloat(e.target.value) || 800)}
                   className="w-full bg-white/5 border border-white/15 rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A]"
                 />
               </div>
-              <p className="text-[11px] text-white/40 mt-1.5">Current specification: ${perGuestPrice} per guest</p>
+              <p className="text-[11px] text-white/40 mt-1.5">Currently ${venueBasePrice} flat for 5 hours (any guest count)</p>
             </div>
 
             <div>
@@ -243,12 +243,12 @@ export default function AdminSettingsPage() {
               <input
                 type="number"
                 min="1"
-                max="100"
+                max="30"
                 value={maxGuestCapacity}
-                onChange={(e) => setMaxGuestCapacity(parseInt(e.target.value) || 40)}
+                onChange={(e) => setMaxGuestCapacity(Math.min(30, Math.max(1, parseInt(e.target.value) || 30)))}
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A]"
               />
-              <p className="text-[11px] text-white/40 mt-1.5">Venue capacity: 25 seated / 30 standing — set this to 30</p>
+              <p className="text-[11px] text-white/40 mt-1.5">The venue seats 25 and holds up to 30 standing — 30 is the most the booking page allows</p>
             </div>
           </div>
         </div>
@@ -331,7 +331,7 @@ export default function AdminSettingsPage() {
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Updated platform fee to 3.0% and venue per-guest rate to $50"
+            placeholder="e.g. Updated platform fee to 3.0% and venue price to $800"
             className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#C8A96A]"
           />
         </div>

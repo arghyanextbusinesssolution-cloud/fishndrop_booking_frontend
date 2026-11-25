@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { StepPrivateDate } from "./StepPrivateDate";
 import { StepPrivateTime } from "./StepPrivateTime";
-import { StepPrivateGuests, MIN_PRIVATE_GUESTS } from "./StepPrivateGuests";
+import { StepPrivateGuests, DEFAULT_PRIVATE_GUESTS } from "./StepPrivateGuests";
 import { StepPhoneVerification } from "./StepPhoneVerification";
 import { StepBirthday } from "./StepBirthday";
 import { StepOccasionSelection } from "./StepOccasionSelection";
@@ -104,7 +104,7 @@ export const PrivateBookingWizard = () => {
     venueId: null,
     venue: null,
     date: null,
-    guests: MIN_PRIVATE_GUESTS,
+    guests: DEFAULT_PRIVATE_GUESTS,
     durationHours: 5,
     time: null,
     occasion: "celebration",
@@ -139,7 +139,7 @@ export const PrivateBookingWizard = () => {
           ...prev,
           venueId: stepData.venueId ?? null,
           venue: partner,
-          guests: partner ? partner.minGuests : MIN_PRIVATE_GUESTS,
+          guests: partner ? partner.minGuests : DEFAULT_PRIVATE_GUESTS,
           durationHours: partner ? partner.minHours : 5,
           time: null,
           endTime: undefined,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import api from "@/lib/axios";
+import { DEFAULT_VENUE_BASE_PRICE, VENUE_INCLUDED_HOURS, VENUE_MAX_GUESTS, VENUE_SEATED_GUESTS } from "@/lib/venuePricing";
 import { cn, toCurrentSiteUrl } from "@/lib/utils";
 import {
   User,
@@ -92,7 +93,7 @@ export function AdminManualBookingWizard() {
   // Private availability slots
   const [loadingSlots, setLoadingSlots] = useState<boolean>(false);
   const [availableSlots, setAvailableSlots] = useState<SlotData[]>([]);
-  const [venueCapacity, setVenueCapacity] = useState<number>(50);
+  const [venueCapacity, setVenueCapacity] = useState<number>(VENUE_MAX_GUESTS);
 
   // Add-ons & Amenities
   const [needDj, setNeedDj] = useState<boolean>(false);
@@ -104,7 +105,7 @@ export function AdminManualBookingWizard() {
   const [cakePrice, setCakePrice] = useState<number>(0);
 
   // ── Step 3: Venue Pricing & Remaining Balance ──────────────
-  const [customTotalAmount, setCustomTotalAmount] = useState<number>(500);
+  const [customTotalAmount, setCustomTotalAmount] = useState<number>(DEFAULT_VENUE_BASE_PRICE);
   const [paidAmount, setPaidAmount] = useState<number>(300); // Standard deposit default (venue minimum)
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "zelle" | "bank_transfer" | "other">("cash");
   const [paymentPreset, setPaymentPreset] = useState<"full" | "deposit" | "unpaid" | "custom">("deposit");
@@ -119,23 +120,41 @@ export function AdminManualBookingWizard() {
   const [passwordSetFlag, setPasswordSetFlag] = useState<boolean>(false);
   const [inviteLink, setInviteLink] = useState<string>("");
 
-  // Duration base prices map — $100 per hour
-  const durationBasePriceMap: Record<number, number> = {
-    1: 100,
-    2: 200,
-    3: 300,
-    4: 400,
-    5: 500,
-    6: 600,
-    7: 700,
-    8: 800,
-    9: 900,
-    10: 1000
-  };
-
-  // Recalculate suggested total when duration or cake changes
+  // Live venue rates (admin settings) — same flat pricing as the website: $800 covers the first 5 hours
+  const [rates, setRates] = useState({
+    venueBasePrice: DEFAULT_VENUE_BASE_PRICE,
+    extraHourPrice: 125,
+    djPrice: 300,
+    photographerBasePrice: 300,
+    photographerExtraHourPrice: 150
+  });
   useEffect(() => {
-    let base = durationBasePriceMap[durationHours] || (durationHours * 100);
+    api
+      .get("/bookings/venue-capacity")
+      .then((res) => {
+        const d = res.data || {};
+        setRates((r) => ({
+          venueBasePrice: d.venueBasePrice || r.venueBasePrice,
+          extraHourPrice: d.extraHourPrice ?? r.extraHourPrice,
+          djPrice: d.djPrice ?? r.djPrice,
+          photographerBasePrice: d.photographerBasePrice ?? r.photographerBasePrice,
+          photographerExtraHourPrice: d.photographerExtraHourPrice ?? r.photographerExtraHourPrice
+        }));
+      })
+      .catch(() => {});
+  }, []);
+
+  /** Flat venue price for up to 5 hours + each extra hour (guest count never changes it). */
+  const venuePriceFor = (hours: number) =>
+    rates.venueBasePrice + Math.max(0, hours - VENUE_INCLUDED_HOURS) * rates.extraHourPrice;
+
+  // Recalculate suggested total when duration, add-ons or cake change
+  useEffect(() => {
+    let base = venuePriceFor(durationHours);
+    if (needDj) base += rates.djPrice;
+    if (needPhotographer) {
+      base += rates.photographerBasePrice + Math.max(0, Number(photographerHours || 2) - 2) * rates.photographerExtraHourPrice;
+    }
     if (hasCake) base += Number(cakePrice || 0);
     setCustomTotalAmount(base);
 
@@ -146,7 +165,7 @@ export function AdminManualBookingWizard() {
     } else if (paymentPreset === "unpaid") {
       setPaidAmount(0);
     }
-  }, [durationHours, hasCake, cakePrice]);
+  }, [durationHours, hasCake, cakePrice, needDj, needPhotographer, photographerHours, rates]);
 
   // Handle Preset changes
   const handlePresetChange = (preset: "full" | "deposit" | "unpaid" | "custom") => {
@@ -333,7 +352,7 @@ export function AdminManualBookingWizard() {
         toast.error("Please select or enter an event start time slot");
         return;
       }
-      if (!partySize || partySize < 2) {
+      if (!partySize || partySize < 1) {
         toast.error("Please enter the number of guests");
         return;
       }
@@ -880,16 +899,12 @@ export function AdminManualBookingWizard() {
                 onChange={(e) => setDurationHours(Number(e.target.value))}
                 className="w-full px-3 py-2 rounded-xl border border-outline-variant/40 bg-surface focus:outline-none focus:border-emerald-600 font-body text-sm text-on-surface font-semibold"
               >
-                <option value={1}>1 Hour ($100)</option>
-                <option value={2}>2 Hours ($200)</option>
-                <option value={3}>3 Hours ($300)</option>
-                <option value={4}>4 Hours ($400)</option>
-                <option value={5}>5 Hours ($500 — Standard Buyout)</option>
-                <option value={6}>6 Hours ($600)</option>
-                <option value={7}>7 Hours ($700)</option>
-                <option value={8}>8 Hours ($800)</option>
-                <option value={9}>9 Hours ($900)</option>
-                <option value={10}>10 Hours / Full Day ($1,000)</option>
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+                  <option key={h} value={h}>
+                    {h} Hour{h > 1 ? "s" : ""} (${venuePriceFor(h).toLocaleString("en-US")}
+                    {h === VENUE_INCLUDED_HOURS ? " — Standard Buyout" : h < VENUE_INCLUDED_HOURS ? " flat" : ""})
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -900,7 +915,7 @@ export function AdminManualBookingWizard() {
               </label>
               <input
                 type="number"
-                min={2}
+                min={1}
                 max={200}
                 value={partySize}
                 onChange={(e) => setPartySize(Number(e.target.value))}
@@ -908,7 +923,7 @@ export function AdminManualBookingWizard() {
                 placeholder="e.g. 25"
                 required
               />
-              <span className="text-[10px] text-secondary block">Full venue capacity ~{venueCapacity} seated</span>
+              <span className="text-[10px] text-secondary block">Venue holds {VENUE_SEATED_GUESTS} seated or up to {Math.max(venueCapacity, VENUE_SEATED_GUESTS)} standing · price is flat</span>
             </div>
 
             {/* Event Occasion */}
@@ -1208,7 +1223,7 @@ export function AdminManualBookingWizard() {
                 <p className="text-2xl font-bold font-headline text-on-surface mt-1">
                   ${customTotalAmount.toFixed(2)}
                 </p>
-                <span className="text-[10px] text-secondary">Venue buyout ({durationHours} hours)</span>
+                <span className="text-[10px] text-secondary">Suggested: ${venuePriceFor(durationHours).toLocaleString("en-US")} venue ({durationHours}h) + add-ons · editable</span>
               </div>
 
               <div className="p-4 bg-surface-container-lowest/90 rounded-xl border border-outline-variant/20">

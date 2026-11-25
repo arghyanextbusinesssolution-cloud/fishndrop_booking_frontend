@@ -7,6 +7,7 @@ import { NavBar } from "@/components/shared/NavBar";
 import { Footer } from "@/components/shared/Footer";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { Hero } from "@/components/home/Hero";
+import { HomeSections } from "@/components/home/HomeSections";
 import { NavSpinnerLink } from "@/components/shared/NavSpinnerLink";
 import { cn } from "@/lib/utils";
 import { AssistantBubble } from "./AssistantBubble";
@@ -99,6 +100,7 @@ export default function HomePageClient() {
             setShowDisclaimer(true);
           }} />
 
+          <HomeSections />
         </main>
         <Footer showCta={false} />
       </div>
