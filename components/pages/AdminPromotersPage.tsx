@@ -231,14 +231,33 @@ export default function AdminPromotersPage({ initialTab }: { initialTab?: "accou
     ) {
       return;
     }
-    try {
-      const { data } = await api.delete(`/events/${id}`);
+    const remove = async (force: boolean) => {
+      const { data } = await api.delete(`/events/${id}`, force ? { params: { force: "true" } } : undefined);
       if (data.success) {
         toast.success("Event deleted");
         setEvents((prev) => prev.filter((e) => e._id !== id));
       }
+    };
+    try {
+      await remove(false);
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to delete event");
+      const res = err.response?.data;
+      // Event has sold tickets: ask once more, then delete anyway
+      if (err.response?.status === 409 && res?.requiresConfirmation) {
+        const ok = window.confirm(
+          `"${title}" has ${res.paidOrders} paid ticket order${res.paidOrders === 1 ? "" : "s"} ($${Number(res.paidTotal || 0).toFixed(2)}).\n\n` +
+            `Deleting it removes all its tickets and orders, and their QR codes stop working. ` +
+            `Buyers are NOT refunded automatically — refund them in Stripe if needed.\n\nDelete anyway?`
+        );
+        if (!ok) return;
+        try {
+          await remove(true);
+        } catch (e: any) {
+          toast.error(e.response?.data?.message || "Failed to delete event");
+        }
+        return;
+      }
+      toast.error(res?.message || "Failed to delete event");
     }
   };
 
