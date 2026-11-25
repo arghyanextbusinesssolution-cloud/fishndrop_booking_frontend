@@ -60,6 +60,8 @@ interface Overview {
   invitesActive: boolean;
   stats: Stats;
   guests: Guest[];
+  /** Money actually received, worked out by the backend (not the planned deposit). */
+  payment?: { paid: number; remaining: number; nothingPaid: boolean; cancellationReason: string | null };
 }
 
 type GuestFilter = "all" | "arrived" | "not_arrived" | "pending";
@@ -318,7 +320,23 @@ export default function BookingDetailPage() {
   const s = data.stats;
   const isPrivate = b.bookingType === "private_event";
   const pct = (n: number) => (s.capacity ? Math.max(0, Math.min(100, (n / s.capacity) * 100)) : 0);
-  const paid = Math.max(0, (b.totalAmount || 0) - (b.remainingAmount || 0));
+  // What was actually received. An unpaid booking (no deposit yet, unverified Zelle, abandoned card checkout)
+  // already has remainingAmount = total − planned deposit, so "total − remaining" would wrongly show the deposit as paid.
+  const verifiedReceived = (b.paymentBreakdown || [])
+    .filter((p: PaymentEntry) => p.status !== "pending")
+    .reduce((sum: number, p: PaymentEntry) => sum + (Number(p.amount) || 0), 0);
+  const neverPaid = data.payment ? data.payment.nothingPaid : b.paymentStatus === "pending_payment" && verifiedReceived === 0;
+  const paid = data.payment
+    ? data.payment.paid
+    : b.paymentStatus === "pending_payment"
+      ? verifiedReceived
+      : Math.max(0, (b.totalAmount || 0) - (b.remainingAmount || 0));
+  const remaining = data.payment
+    ? data.payment.remaining
+    : b.paymentStatus === "pending_payment"
+      ? Math.max(0, (b.totalAmount || 0) - paid)
+      : Number(b.remainingAmount || 0);
+  const cancelReason: string | null = data.payment?.cancellationReason ?? b.cancellationReason ?? null;
   const statusCls =
     b.status === "confirmed" ? "bg-emerald-500/15 text-emerald-300" : b.status === "cancelled" ? "bg-rose-500/15 text-rose-300" : "bg-amber-500/15 text-amber-300";
 
@@ -572,9 +590,18 @@ export default function BookingDetailPage() {
           </h2>
           <Row label="Total">{money(b.totalAmount)}</Row>
           {b.discountApplied ? <Row label="Discount">−{money(b.discountApplied)}</Row> : null}
-          <Row label="Paid">{money(paid)}</Row>
-          <Row label="Remaining">{money(b.remainingAmount)}</Row>
-          <Row label="Method">{({ zelle: "Zelle", cash: "Cash", bank_transfer: "Bank transfer", other: "Other" } as Record<string, string>)[b.paymentMethod] || "Card"}</Row>
+          <Row label="Paid">
+            {neverPaid ? <span className="text-rose-300 font-semibold">Not paid ($0.00)</span> : money(paid)}
+          </Row>
+          <Row label="Remaining">{money(remaining)}</Row>
+          {b.status === "cancelled" && cancelReason && (
+            <Row label="Cancelled">
+              <span className="text-rose-300">{cancelReason}</span>
+            </Row>
+          )}
+          <Row label={neverPaid ? "Method chosen" : "Method"}>
+            {({ zelle: "Zelle", cash: "Cash", bank_transfer: "Bank transfer", other: "Other" } as Record<string, string>)[b.paymentMethod] || "Card"}
+          </Row>
           {b.paymentMethod === "zelle" && <Row label="Zelle status">{nice(b.zelleVerificationStatus) || "—"}</Row>}
           {b.zelleProofUrl && (
             <Row label="Zelle screenshot">
@@ -587,7 +614,7 @@ export default function BookingDetailPage() {
         </div>
       </div>
 
-      <PaymentHistory booking={b} />
+      <PaymentHistory booking={{ ...b, remainingAmount: remaining }} />
 
       {isPrivate && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">

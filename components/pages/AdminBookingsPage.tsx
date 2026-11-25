@@ -1083,6 +1083,15 @@ export default function AdminBookingsPage() {
                                   </span>
                                 ) : null}
                                 {b.bookingType === "private_event" && (
+                                  b.paymentStatus === "pending_payment" ? (
+                                    // Nothing received yet — the deposit is only what is due, not what was paid
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      <span className="text-[9px] text-rose-300 uppercase tracking-widest font-bold whitespace-nowrap">Nothing paid</span>
+                                      {(b.depositAmount ?? 0) > 0 && (
+                                        <span className="text-[9px] text-white/50 uppercase tracking-widest font-bold whitespace-nowrap">${b.depositAmount} dep. due</span>
+                                      )}
+                                    </div>
+                                  ) : (
                                   <div className="flex flex-wrap gap-1 pt-0.5">
                                     {(b.depositAmount ?? 0) > 0 && <span className="text-[9px] text-primary uppercase tracking-widest font-bold whitespace-nowrap">${b.depositAmount} Dep.</span>}
                                     {(b.remainingAmount ?? 0) > 0 ? (
@@ -1091,6 +1100,7 @@ export default function AdminBookingsPage() {
                                       <span className="text-[9px] text-emerald-400 uppercase tracking-widest font-bold whitespace-nowrap">Paid in full · $0 bal.</span>
                                     ) : null}
                                   </div>
+                                  )
                                 )}
                                 {b.bookingType === "private_event" && ((b as any).paymentBreakdown?.length ?? 0) > 0 && (
                                   <span className="text-[8px] text-white/45 font-mono block pt-0.5">

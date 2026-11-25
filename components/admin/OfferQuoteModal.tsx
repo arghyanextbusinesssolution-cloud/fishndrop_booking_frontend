@@ -158,8 +158,14 @@ export function OfferQuoteModal({ isOpen, booking, onClose, onSuccess }: OfferQu
               ${(booking.totalAmount || 0).toFixed(2)} Total
             </div>
             <div className="text-[10px] text-secondary">
-              <span className="text-emerald-400 font-bold">✓ ${(booking.depositAmount || 300).toFixed(2)} Paid</span>
-              {(booking.remainingAmount ?? 0) > 0 && <span className="text-amber-400 font-bold block">${booking.remainingAmount} Venue Bal.</span>}
+              {booking.paymentStatus === "pending_payment" ? (
+                <span className="text-rose-400 font-bold">Nothing paid yet · ${(booking.depositAmount || 300).toFixed(2)} deposit due</span>
+              ) : (
+                <>
+                  <span className="text-emerald-400 font-bold">✓ ${(booking.depositAmount || 300).toFixed(2)} Paid</span>
+                  {(booking.remainingAmount ?? 0) > 0 && <span className="text-amber-400 font-bold block">${booking.remainingAmount} Venue Bal.</span>}
+                </>
+              )}
               <div className="flex flex-wrap gap-1 pt-0.5 text-[9px] text-[#C8A96A] font-semibold">
                 {booking.needDj && <span>• Incl. DJ (+$300)</span>}
                 {booking.needPhotographer && <span>• Incl. 📷 Photo (+${300 + Math.max(0, (booking.photographerHours || 2) - 2) * 150})</span>}
