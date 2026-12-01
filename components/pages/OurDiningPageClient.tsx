@@ -41,7 +41,7 @@ const diningPackages = [
   {
     icon: PartyPopper,
     title: "Celebration Event",
-    guests: "10–30 Guests",
+    guests: "10–50 Guests",
     description:
       "Reserve our enchanting garden conservatory for birthdays, corporate dinners, and milestone events with full bespoke service.",
     features: [

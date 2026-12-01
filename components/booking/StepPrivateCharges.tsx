@@ -116,7 +116,7 @@ export const StepPrivateCharges = ({
           <div className="flex items-center justify-between py-2 border-b border-white/5">
             <span className="text-white/80 flex items-center gap-2">
               <Users className="w-4 h-4 text-[#C8A96A]" />
-              Private Venue, 5 Hours (flat, up to 30 guests)
+              Private Venue, 5 Hours (flat, up to 50 guests)
             </span>
             <span className="text-white font-bold">${venueCost.toLocaleString()}</span>
           </div>

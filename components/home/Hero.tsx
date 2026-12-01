@@ -36,7 +36,7 @@ export const Hero = ({ onTableReservationClick }: HeroProps) => {
                     <span className="italic">Garden Sanctuary</span>
                 </h1>
                 <p className="font-body text-[#C8A96A]/90 text-sm md:text-xl mb-8 md:mb-10 max-w-2xl mx-auto italic animate-fade-in-up delay-200 px-4">
-                    The whole venue for <strong className="text-[#E8CB8A] font-bold not-italic">$800 for 5 hours</strong>, for up to 25 guests seated or 30 standing. Complete with catering, private bar, sound system, and shareable QR guest invitations.
+                    The whole venue for <strong className="text-[#E8CB8A] font-bold not-italic">$800 for 5 hours</strong>, for up to 25 guests seated or 50 standing. Complete with catering, private bar, sound system, and shareable QR guest invitations.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 animate-fade-in-up delay-500 w-full max-w-4xl mx-auto px-4">
                     <NavSpinnerLink

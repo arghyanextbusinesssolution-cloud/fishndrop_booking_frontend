@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
+import { VENUE_MAX_GUESTS } from "@/lib/venuePricing";
 import { VenueCommissionSettings } from "@/components/marketplace/admin/VenueCommissionSettings";
 import {
   DollarSign,
@@ -51,7 +52,7 @@ export default function AdminSettingsPage() {
   const [platformFixedFee, setPlatformFixedFee] = useState<number>(0.0);
   const [feeMode, setFeeMode] = useState<"customer_paid" | "promoter_paid">("customer_paid");
   const [venueBasePrice, setVenueBasePrice] = useState<number>(800);
-  const [maxGuestCapacity, setMaxGuestCapacity] = useState<number>(30);
+  const [maxGuestCapacity, setMaxGuestCapacity] = useState<number>(VENUE_MAX_GUESTS);
   const [djPrice, setDjPrice] = useState<number>(300);
   const [photographerBasePrice, setPhotographerBasePrice] = useState<number>(300);
   const [photographerExtraHourPrice, setPhotographerExtraHourPrice] = useState<number>(150);
@@ -68,7 +69,7 @@ export default function AdminSettingsPage() {
         setPlatformFixedFee(s.platformFixedFee ?? 0.0);
         setFeeMode(s.feeMode ?? "customer_paid");
         setVenueBasePrice(s.venueBasePrice ?? 800);
-        setMaxGuestCapacity(Math.min(s.maxGuestCapacity ?? 30, 30));
+        setMaxGuestCapacity(Math.min(s.maxGuestCapacity ?? VENUE_MAX_GUESTS, VENUE_MAX_GUESTS));
         setDjPrice(s.djPrice ?? 300);
         setPhotographerBasePrice(s.photographerBasePrice ?? 300);
         setPhotographerExtraHourPrice(s.photographerExtraHourPrice ?? 150);
@@ -243,12 +244,12 @@ export default function AdminSettingsPage() {
               <input
                 type="number"
                 min="1"
-                max="30"
+                max={VENUE_MAX_GUESTS}
                 value={maxGuestCapacity}
-                onChange={(e) => setMaxGuestCapacity(Math.min(30, Math.max(1, parseInt(e.target.value) || 30)))}
+                onChange={(e) => setMaxGuestCapacity(Math.min(VENUE_MAX_GUESTS, Math.max(1, parseInt(e.target.value) || VENUE_MAX_GUESTS)))}
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A]"
               />
-              <p className="text-[11px] text-white/40 mt-1.5">The venue seats 25 and holds up to 30 standing — 30 is the most the booking page allows</p>
+              <p className="text-[11px] text-white/40 mt-1.5">The venue seats 25 and holds up to {VENUE_MAX_GUESTS} standing — {VENUE_MAX_GUESTS} is the most the booking page allows</p>
             </div>
           </div>
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { ArrowRight, Calendar, Minus, Plus, Users } from "lucide-react";
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { ArrowRight, Calendar, Minus, Plus, Users, X } from "lucide-react";
 import { format } from "date-fns";
 import api from "@/lib/axios";
 import { cn } from "@/lib/utils";
@@ -66,6 +66,22 @@ export const StepPrivateGuests = ({ onNext, date, initialGuests }: Props) => {
   const holdRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const bumpControls = useAnimationControls();
   const firstRender = useRef(true);
+  /** "This will be a standing event" popup — shown each time the count goes above the seated limit */
+  const [standingNotice, setStandingNotice] = useState(false);
+  const prevGuests = useRef(guests);
+
+  useEffect(() => {
+    const prev = prevGuests.current;
+    prevGuests.current = guests;
+    if (prev <= VENUE_SEATED_GUESTS && guests > VENUE_SEATED_GUESTS) setStandingNotice(true);
+    else if (guests <= VENUE_SEATED_GUESTS) setStandingNotice(false);
+  }, [guests]);
+
+  useEffect(() => {
+    if (!standingNotice) return;
+    const t = setTimeout(() => setStandingNotice(false), 6000);
+    return () => clearTimeout(t);
+  }, [standingNotice]);
 
   // Small "tap" bounce on change without re-mounting the digits
   useEffect(() => {
@@ -116,7 +132,7 @@ export const StepPrivateGuests = ({ onNext, date, initialGuests }: Props) => {
     holdRef.current = null;
   }
 
-  const quick = [10, 15, 20, 25, 30].filter((n) => n <= maxCapacity);
+  const quick = [10, 15, 20, 25, 30, 40, 50].filter((n) => n <= maxCapacity);
   const dateLabel = date ? format(new Date(date), "EEEE, MMMM do") : "";
   const stepBtn =
     "w-16 h-16 rounded-full bg-white/10 hover:bg-[#C8A96A] hover:text-[#0d1612] disabled:opacity-20 disabled:hover:bg-white/10 disabled:hover:text-white disabled:cursor-not-allowed flex items-center justify-center text-white transition-colors active:scale-90 select-none touch-none shadow-lg cursor-pointer";
@@ -175,6 +191,32 @@ export const StepPrivateGuests = ({ onNext, date, initialGuests }: Props) => {
             <Plus className="w-7 h-7" />
           </button>
         </div>
+
+        <AnimatePresence>
+          {standingNotice && (
+            <motion.div
+              role="alert"
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className="relative rounded-2xl border border-amber-400/40 bg-amber-400/10 px-5 py-4 pr-11 text-left shadow-lg"
+            >
+              <p className="text-sm font-bold text-amber-200">This will be a standing event</p>
+              <p className="text-xs text-white/70 mt-1">
+                The room seats {VENUE_SEATED_GUESTS}. With more than {VENUE_SEATED_GUESTS} guests, your party is standing (cocktail-style), up to {maxCapacity} guests, at the same flat price.
+              </p>
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={() => setStandingNotice(false)}
+                className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
           {quick.map((n) => (

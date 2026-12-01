@@ -25,7 +25,7 @@ const VENUE = {
 interface Pricing {
   /** Flat price for the whole venue for 5 hours */
   venueBasePrice: number;
-  /** Guest limit (25 seated, up to 30 standing) */
+  /** Guest limit (25 seated, up to 50 standing) */
   capacity: number;
   extraHourPrice: number;
   djPrice: number;

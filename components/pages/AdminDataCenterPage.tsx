@@ -1,34 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
-import {
-  CalendarDays,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  Download,
-  Loader2,
-  Mail,
-  Phone,
-  Search,
-  ShieldCheck,
-  X
-} from "lucide-react";
+import { Cake, ChevronLeft, ChevronRight, Database, Download, Loader2, PartyPopper, Search, ShieldCheck } from "lucide-react";
 import api from "@/lib/axios";
 
-type Source = "venue_host" | "table_guest" | "event_buyer" | "party_guest" | "promoter" | "account";
+export type Source = "venue_host" | "table_guest" | "event_buyer" | "party_guest" | "promoter" | "account";
 
-interface Activity {
-  type: string;
-  title: string;
-  date: string;
-  eventDate?: string;
-  amount?: number;
-  status?: string;
-  attended?: boolean;
+export interface PartyMembership {
+  hostName: string;
+  hostPhone: string;
+  bookingId: string;
+  occasion: string;
+  eventDate: string;
+  eventTime: string;
+  passStatus: string;
+  checkedIn: boolean;
 }
 
 interface Contact {
@@ -51,10 +41,11 @@ interface Contact {
   checkIns: number;
   totalSpent: number;
   guestOf: string[];
+  parties: PartyMembership[];
+  birthday?: string;
   marketingConsent: boolean;
   utmSource?: string;
   utmCampaign?: string;
-  activities: Activity[];
 }
 
 interface Summary {
@@ -79,7 +70,7 @@ const SOURCES: Array<[Source | "all", string]> = [
   ["promoter", "Promoters"],
   ["account", "Account only"]
 ];
-const TAG: Record<Source, { label: string; cls: string }> = {
+export const TAG: Record<Source, { label: string; cls: string }> = {
   venue_host: { label: "Venue host", cls: "bg-[#C8A96A]/15 text-[#E0C68E]" },
   party_guest: { label: "Party guest", cls: "bg-sky-500/15 text-sky-300" },
   event_buyer: { label: "Event buyer", cls: "bg-fuchsia-500/15 text-fuchsia-300" },
@@ -95,8 +86,8 @@ const SORTS = [
   ["name", "Name A–Z"]
 ] as const;
 
-const money = (n: number) => `$${(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-const day = (iso?: string) =>
+export const money = (n: number) => `$${(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+export const day = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "—";
 
 export default function AdminDataCenterPage() {
@@ -112,7 +103,8 @@ export default function AdminDataCenterPage() {
   const [consentOnly, setConsentOnly] = useState(false);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [open, setOpen] = useState<Contact | null>(null);
+  const router = useRouter();
+  const detailHref = (c: Contact) => `/admin/data-center/contact?key=${encodeURIComponent(c.key)}`;
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q), 300);
@@ -280,12 +272,19 @@ export default function AdminDataCenterPage() {
               </thead>
               <tbody className="divide-y divide-white/5">
                 {(contacts || []).map((c) => (
-                  <tr key={c.key} onClick={() => setOpen(c)} className="hover:bg-white/[0.03] cursor-pointer align-top">
+                  <tr key={c.key} onClick={() => router.push(detailHref(c))} className="hover:bg-white/[0.03] cursor-pointer align-top">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-white text-sm flex items-center gap-1.5">
-                        {c.name || <span className="text-white/40 italic">No name</span>}
+                        <Link href={detailHref(c)} onClick={(e) => e.stopPropagation()} className="hover:text-[#E0C68E] hover:underline">
+                          {c.name || <span className="text-white/40 italic">No name</span>}
+                        </Link>
                         {c.marketingConsent && <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-label="Marketing consent" />}
                       </p>
+                      {c.birthday && (
+                        <p className="text-[10px] text-pink-300/80 inline-flex items-center gap-1">
+                          <Cake className="w-3 h-3" /> {day(c.birthday)}
+                        </p>
+                      )}
                       {c.email && <p className="text-white/55">{c.email}</p>}
                       {c.phone && <p className="text-white/45 font-mono">{c.phone}</p>}
                     </td>
@@ -297,7 +296,22 @@ export default function AdminDataCenterPage() {
                           </span>
                         ))}
                       </div>
-                      {c.guestOf.length > 0 && <p className="text-[10px] text-white/40 mt-1">Guest of {c.guestOf.slice(0, 3).join(", ")}</p>}
+                      {c.parties.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5 max-w-[240px]">
+                          {c.parties.slice(0, 2).map((p) => (
+                            <span
+                              key={p.bookingId}
+                              title={`${p.occasion} on ${day(p.eventDate)}`}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-200 border border-violet-400/25"
+                            >
+                              <PartyPopper className="w-3 h-3" /> In {p.hostName}&apos;s party
+                            </span>
+                          ))}
+                          {c.parties.length > 2 && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-white/60">+{c.parties.length - 2} more</span>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3 max-w-[220px]">
                       {c.lastEvent ? (
@@ -340,101 +354,6 @@ export default function AdminDataCenterPage() {
         </div>
       </div>
 
-      {/* Contact drawer */}
-      {open && (
-        <div className="fixed inset-0 z-[80] flex justify-end bg-black/60" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label="Contact details">
-          <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md h-full overflow-y-auto bg-[#0c1612] border-l border-[#C8A96A]/25 p-6 space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-headline italic">{open.name || "No name"}</h2>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {open.sources.map((s) => (
-                    <span key={s} className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${TAG[s].cls}`}>
-                      {TAG[s].label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <button onClick={() => setOpen(null)} aria-label="Close" className="p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-2 text-sm">
-              {open.email && (
-                <a href={`mailto:${open.email}`} className="flex items-center gap-2 text-white/80 hover:text-[#E0C68E]">
-                  <Mail className="w-4 h-4 text-[#C8A96A]" /> {open.email}
-                </a>
-              )}
-              {open.phone && (
-                <a href={`tel:${open.phone}`} className="flex items-center gap-2 text-white/80 hover:text-[#E0C68E] font-mono">
-                  <Phone className="w-4 h-4 text-[#C8A96A]" /> {open.phone}
-                </a>
-              )}
-              <p className="flex items-center gap-2 text-white/60 text-xs">
-                <ShieldCheck className={`w-4 h-4 ${open.marketingConsent ? "text-emerald-400" : "text-white/30"}`} />
-                {open.marketingConsent ? "Gave marketing consent" : "No marketing consent recorded"}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-center">
-              {(
-                [
-                  ["Spent", money(open.totalSpent)],
-                  ["Check-ins", open.checkIns],
-                  ["Parties joined", open.partiesJoined],
-                  ["Venue bookings", open.venueBookings],
-                  ["Table bookings", open.tableBookings],
-                  ["Tickets", open.ticketsBought]
-                ] as const
-              ).map(([l, v]) => (
-                <div key={l} className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="text-lg font-bold tabular-nums">{v}</p>
-                  <p className="text-[10px] text-white/45">{l}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-xs text-white/55 space-y-1">
-              <p>First seen: {day(open.firstSeen)}</p>
-              <p>Account: {open.hasAccount ? "Yes" : "No (booked or joined without signing up)"}</p>
-              {open.guestOf.length > 0 && <p>Guest of: {open.guestOf.join(", ")}</p>}
-              {open.utmSource && (
-                <p>
-                  Came from: {open.utmSource}
-                  {open.utmCampaign ? ` · ${open.utmCampaign}` : ""}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-white/50 font-bold mb-2">History</h3>
-              <ol className="space-y-2">
-                {open.activities.map((a, i) => (
-                  <li key={i} className="rounded-lg border border-white/10 bg-white/[0.02] p-3 text-xs">
-                    <p className="text-white/85">{a.title}</p>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-white/45">
-                      <span>{day(a.date)}</span>
-                      {a.eventDate && (
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="w-3 h-3" /> Event {day(a.eventDate)}
-                        </span>
-                      )}
-                      {a.amount ? <span>{money(a.amount)}</span> : null}
-                      {a.status && <span className="capitalize">{a.status.replace(/_/g, " ")}</span>}
-                      {a.attended && (
-                        <span className="inline-flex items-center gap-1 text-emerald-300">
-                          <CheckCircle2 className="w-3 h-3" /> Attended
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
