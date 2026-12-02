@@ -60,6 +60,7 @@ export default function AdminSettingsPage() {
   const [extraHourPrice, setExtraHourPrice] = useState<number>(125);
   const [aiFollowUpEnabled, setAiFollowUpEnabled] = useState<boolean>(true);
   const [aiFollowUpMinutes, setAiFollowUpMinutes] = useState<number>(3);
+  const [aiFollowUpGapMessages, setAiFollowUpGapMessages] = useState<number>(10);
 
   const fetchSettings = async () => {
     try {
@@ -79,6 +80,7 @@ export default function AdminSettingsPage() {
         setExtraHourPrice(s.extraHourPrice ?? 125);
         setAiFollowUpEnabled(s.aiFollowUpEnabled ?? true);
         setAiFollowUpMinutes(s.aiFollowUpMinutes ?? 3);
+        setAiFollowUpGapMessages(s.aiFollowUpGapMessages ?? 10);
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to load pricing settings");
@@ -107,6 +109,7 @@ export default function AdminSettingsPage() {
         extraHourPrice,
         aiFollowUpEnabled,
         aiFollowUpMinutes,
+        aiFollowUpGapMessages,
         notes
       });
 
@@ -293,7 +296,7 @@ export default function AdminSettingsPage() {
                 {aiFollowUpEnabled ? "On" : "Off"}
               </button>
               <p className="text-[11px] text-white/40 mt-1.5">
-                Only new chats get it, once per chat. Turning it back on never messages older conversations.
+                Sent when the customer goes quiet after a bot reply. Only new chats; turning it back on never messages older conversations.
               </p>
             </div>
 
@@ -311,6 +314,24 @@ export default function AdminSettingsPage() {
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A] disabled:opacity-40"
               />
               <p className="text-[11px] text-white/40 mt-1.5">Between 1 and 60 minutes · currently {aiFollowUpMinutes} min</p>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
+                Messages between follow-ups
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={aiFollowUpGapMessages}
+                disabled={!aiFollowUpEnabled}
+                onChange={(e) => setAiFollowUpGapMessages(Math.min(100, Math.max(1, parseInt(e.target.value) || 10)))}
+                className="w-full sm:w-1/2 bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A] disabled:opacity-40"
+              />
+              <p className="text-[11px] text-white/40 mt-1.5">
+                After a follow-up, the chat needs this many new messages (customer + bot) before the next one can be sent · currently {aiFollowUpGapMessages}
+              </p>
             </div>
           </div>
         </div>
