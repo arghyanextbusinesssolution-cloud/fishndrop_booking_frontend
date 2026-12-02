@@ -6,6 +6,7 @@ import api from "@/lib/axios";
 import { VENUE_MAX_GUESTS } from "@/lib/venuePricing";
 import { VenueCommissionSettings } from "@/components/marketplace/admin/VenueCommissionSettings";
 import {
+  MessageCircle,
   DollarSign,
   TrendingUp,
   Percent,
@@ -57,6 +58,8 @@ export default function AdminSettingsPage() {
   const [photographerBasePrice, setPhotographerBasePrice] = useState<number>(300);
   const [photographerExtraHourPrice, setPhotographerExtraHourPrice] = useState<number>(150);
   const [extraHourPrice, setExtraHourPrice] = useState<number>(125);
+  const [aiFollowUpEnabled, setAiFollowUpEnabled] = useState<boolean>(true);
+  const [aiFollowUpMinutes, setAiFollowUpMinutes] = useState<number>(3);
 
   const fetchSettings = async () => {
     try {
@@ -74,6 +77,8 @@ export default function AdminSettingsPage() {
         setPhotographerBasePrice(s.photographerBasePrice ?? 300);
         setPhotographerExtraHourPrice(s.photographerExtraHourPrice ?? 150);
         setExtraHourPrice(s.extraHourPrice ?? 125);
+        setAiFollowUpEnabled(s.aiFollowUpEnabled ?? true);
+        setAiFollowUpMinutes(s.aiFollowUpMinutes ?? 3);
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to load pricing settings");
@@ -100,6 +105,8 @@ export default function AdminSettingsPage() {
         photographerBasePrice,
         photographerExtraHourPrice,
         extraHourPrice,
+        aiFollowUpEnabled,
+        aiFollowUpMinutes,
         notes
       });
 
@@ -250,6 +257,60 @@ export default function AdminSettingsPage() {
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A]"
               />
               <p className="text-[11px] text-white/40 mt-1.5">The venue seats 25 and holds up to {VENUE_MAX_GUESTS} standing — {VENUE_MAX_GUESTS} is the most the booking page allows</p>
+            </div>
+          </div>
+        </div>
+
+        {/* AI bot: no-reply follow-up */}
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+          <div className="flex items-center gap-3 pb-4 border-b border-white/10">
+            <div className="w-10 h-10 rounded-xl bg-[#C8A96A]/10 border border-[#C8A96A]/30 flex items-center justify-center text-[#C8A96A]">
+              <MessageCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">AI Bot · No-Reply Follow-Up</h2>
+              <p className="text-xs text-white/50">
+                When a customer stops replying in Instagram / Facebook, the bot sends ONE message with the booking link and Tropica&apos;s phone number.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <span className="block text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">Follow-up message</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aiFollowUpEnabled}
+                onClick={() => setAiFollowUpEnabled((v) => !v)}
+                className={`inline-flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer ${
+                  aiFollowUpEnabled ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/15 bg-white/5 text-white/50"
+                }`}
+              >
+                <span className={`relative w-9 h-5 rounded-full transition-colors ${aiFollowUpEnabled ? "bg-emerald-400" : "bg-white/20"}`}>
+                  <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${aiFollowUpEnabled ? "left-[18px]" : "left-0.5"}`} />
+                </span>
+                {aiFollowUpEnabled ? "On" : "Off"}
+              </button>
+              <p className="text-[11px] text-white/40 mt-1.5">
+                Only new chats get it, once per chat. Turning it back on never messages older conversations.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-white/80 uppercase tracking-wider mb-2">
+                Send after (minutes of no reply)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="60"
+                value={aiFollowUpMinutes}
+                disabled={!aiFollowUpEnabled}
+                onChange={(e) => setAiFollowUpMinutes(Math.min(60, Math.max(1, parseInt(e.target.value) || 3)))}
+                className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#C8A96A] disabled:opacity-40"
+              />
+              <p className="text-[11px] text-white/40 mt-1.5">Between 1 and 60 minutes · currently {aiFollowUpMinutes} min</p>
             </div>
           </div>
         </div>

@@ -1,15 +1,27 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { CalendarHeart, Ticket } from 'lucide-react';
 import { NavSpinnerLink } from '@/components/shared/NavSpinnerLink';
+import { useAuthStore } from '@/store/authStore';
+
+/** Promoters go straight to the event form; everyone else starts by registering as a promoter. */
+const useCreateEventHref = () => {
+    const role = useAuthStore((s) => s.user?.role);
+    const [href, setHref] = useState('/promoter/register');
+    // Resolved after mount so the server and first client render match
+    useEffect(() => setHref(role === 'promoter' ? '/promoter/events/new' : '/promoter/register'), [role]);
+    return href;
+};
 
 interface HeroProps {
     onTableReservationClick?: () => void;
 }
 
 export const Hero = ({ onTableReservationClick }: HeroProps) => {
+    const createEventHref = useCreateEventHref();
     return (
-        <section className="relative w-full h-screen flex items-center justify-center overflow-hidden pt-24 md:pt-32">
+        <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden pt-24 md:pt-32 pb-24">
             {/* Background Media */}
             <div className="absolute inset-0 z-0">
                 <video
@@ -36,15 +48,41 @@ export const Hero = ({ onTableReservationClick }: HeroProps) => {
                     <span className="italic">Garden Sanctuary</span>
                 </h1>
                 <p className="font-body text-[#C8A96A]/90 text-sm md:text-xl mb-8 md:mb-10 max-w-2xl mx-auto italic animate-fade-in-up delay-200 px-4">
-                    The whole venue for <strong className="text-[#E8CB8A] font-bold not-italic">$800 for 5 hours</strong>, for up to 25 guests seated or 50 standing. Complete with catering, private bar, sound system, and shareable QR guest invitations.
+                    Book the whole venue for your private celebration, or create your own event and sell tickets.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 animate-fade-in-up delay-500 w-full max-w-4xl mx-auto px-4">
+
+                {/* The two main choices: private venue booking vs. public ticketed event */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 w-full max-w-3xl mx-auto px-2 mb-5 md:mb-6 animate-fade-in-up delay-300 text-left">
                     <NavSpinnerLink
                         href="/book-venue"
-                        className="w-full sm:w-auto bg-gradient-to-r from-[#C8A96A] via-[#E8CB8A] to-[#C8A96A] text-[#0d1612] px-8 md:px-9 py-4 rounded-full font-label text-[10px] md:text-xs uppercase tracking-[0.2em] font-black hover:scale-105 transition-all shadow-xl shadow-[#C8A96A]/25"
+                        className="group rounded-2xl bg-gradient-to-br from-[#C8A96A] via-[#E8CB8A] to-[#C8A96A] text-[#0d1612] p-5 md:p-6 shadow-xl shadow-[#C8A96A]/25 hover:scale-[1.02] transition-all"
                     >
-                        BOOK EVENT ($800 · 5 HOURS)
+                        <span className="flex items-center gap-2 font-label text-xs md:text-sm uppercase tracking-[0.18em] font-black">
+                            <CalendarHeart className="w-5 h-5" /> Book an event space
+                        </span>
+                        <span className="block mt-2 text-xs md:text-sm font-semibold leading-snug">
+                            Private party at Tropica · $800 for 5 hours · $300 deposit
+                        </span>
+                        <span className="block mt-1 text-[11px] md:text-xs opacity-75 leading-snug">
+                            Up to 25 seated or 50 standing, with private QR invitations for your guests.
+                        </span>
                     </NavSpinnerLink>
+                    <NavSpinnerLink
+                        href={createEventHref}
+                        className="group rounded-2xl border-2 border-[#C8A96A]/70 bg-black/45 backdrop-blur-sm text-white p-5 md:p-6 hover:bg-black/60 hover:border-[#E8CB8A] hover:scale-[1.02] transition-all"
+                    >
+                        <span className="flex items-center gap-2 font-label text-xs md:text-sm uppercase tracking-[0.18em] font-black text-[#E8CB8A]">
+                            <Ticket className="w-5 h-5" /> Create an event / sell tickets
+                        </span>
+                        <span className="block mt-2 text-xs md:text-sm font-semibold leading-snug text-white/90">
+                            For promoters &amp; public events · host at Tropica or your own location
+                        </span>
+                        <span className="block mt-1 text-[11px] md:text-xs text-white/60 leading-snug">
+                            Ticket link to share, sales &amp; attendee dashboard, QR check-in.
+                        </span>
+                    </NavSpinnerLink>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 animate-fade-in-up delay-500 w-full max-w-3xl mx-auto px-2">
                     <NavSpinnerLink
                         href="/book-tour"
                         className="w-full sm:w-auto border border-white/20 hover:border-[#C8A96A]/50 text-white/80 hover:text-white px-7 md:px-8 py-4 rounded-full font-label text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold hover:bg-white/10 transition-all font-body text-center backdrop-blur-sm"
