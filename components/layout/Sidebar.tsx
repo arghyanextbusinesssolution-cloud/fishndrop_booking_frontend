@@ -44,7 +44,8 @@ export function Sidebar({ closeMobile }: { closeMobile?: () => void }) {
       { href: "/admin/tables", label: "Tables" },
       { href: "/admin/coupons", label: "Coupons" },
       { href: "/admin/blog", label: "Blog & Stories" },
-      { href: "/admin/settings", label: "Pricing & Fees" }
+      { href: "/admin/settings", label: "Pricing & Fees" },
+      ...(isOwnerOrAdmin ? [{ href: "/admin/env", label: "Environment" }] : [])
     ];
   } else if (user?.role === "staff") {
     links = [
