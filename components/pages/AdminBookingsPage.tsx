@@ -45,6 +45,16 @@ import { exportBookingsToCSV } from "@/lib/exportCsv";
 import { CATERING_LABEL_MAP, CATERING_RESTAURANTS, parseCateringDetails } from "@/lib/cateringRestaurants";
 import { OfferQuoteModal } from "@/components/admin/OfferQuoteModal";
 
+const SORT_OPTIONS = [
+  { value: "received", label: "Newest received" },
+  { value: "upcoming", label: "Upcoming events (soonest first)" },
+  { value: "event_desc", label: "Event date: future → past" },
+  { value: "event_asc", label: "Event date: past → future" },
+] as const;
+
+/** Today's date (YYYY-MM-DD) at the venue, New York time. */
+const nyTodayYmd = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
 function formatDate(dateStr: string) {
   return formatBookingDate(dateStr);
 }
@@ -269,6 +279,7 @@ export default function AdminBookingsPage() {
     cancelled: 0,
   });
   const [selectedDate, setSelectedDate] = useState("");
+  const [sortBy, setSortBy] = useState("received");
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
@@ -300,7 +311,7 @@ export default function AdminBookingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getAllBookings(page, status, selectedDate);
+      const data = await getAllBookings(page, status, selectedDate, 10, undefined, sortBy);
       setBookings(data.bookings);
       setTotalPages(data.totalPages);
       setTotal(data.total);
@@ -313,7 +324,7 @@ export default function AdminBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getAllBookings, page, status, selectedDate]);
+  }, [getAllBookings, page, status, selectedDate, sortBy]);
 
   useEffect(() => {
     void load();
@@ -322,7 +333,7 @@ export default function AdminBookingsPage() {
   // A new page / tab / date shows different rows — start with nothing selected
   useEffect(() => {
     setSelected(new Set());
-  }, [page, status, selectedDate]);
+  }, [page, status, selectedDate, sortBy]);
 
   const openRescheduleModal = (booking: Booking) => {
     setRescheduleBookingTarget(booking);
@@ -374,7 +385,7 @@ export default function AdminBookingsPage() {
   const handleExportCSV = async () => {
     setIsExporting(true);
     try {
-      const data = await getAllBookings(1, status, selectedDate, 0);
+      const data = await getAllBookings(1, status, selectedDate, 0, undefined, sortBy);
       if (data && data.bookings && data.bookings.length > 0) {
         exportBookingsToCSV(data.bookings, `bookings_${status}`);
         toast.success(`Exported ${data.bookings.length} booking records to CSV`);
@@ -648,6 +659,34 @@ export default function AdminBookingsPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+          {/* Quick "Today" filter (event date = today, NY time) — click again to clear */}
+          <button
+            type="button"
+            onClick={() => { setSelectedDate(selectedDate === nyTodayYmd() ? "" : nyTodayYmd()); setPage(1); }}
+            className={cn(
+              "px-4 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold border transition-colors whitespace-nowrap",
+              selectedDate === nyTodayYmd()
+                ? "bg-on-surface text-surface border-on-surface"
+                : "bg-surface-container-lowest text-secondary border-outline-variant/20 hover:text-on-surface hover:border-outline-variant/40"
+            )}
+          >
+            Today
+          </button>
+
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
+            aria-label="Sort bookings"
+            className="w-full sm:w-auto px-4 py-2.5 bg-surface-container-lowest border border-outline-variant/20 rounded-full text-xs font-body text-on-surface focus:outline-none focus:border-primary/40 cursor-pointer"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value} className="bg-surface-container text-on-surface">
+                {o.label}
+              </option>
+            ))}
+          </select>
+
           {/* Custom Calendar Dropdown */}
           <div className="w-full sm:w-52">
             <CalendarDropdown

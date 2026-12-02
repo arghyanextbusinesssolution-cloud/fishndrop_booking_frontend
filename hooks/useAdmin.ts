@@ -49,7 +49,7 @@ export function useAdmin() {
     }
   }, []);
 
-  const getAllBookings = useCallback(async (page = 1, status = "all", date?: string, limit = 10, type?: string) => {
+  const getAllBookings = useCallback(async (page = 1, status = "all", date?: string, limit = 10, type?: string, sort?: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -59,6 +59,7 @@ export function useAdmin() {
         status: status === "all" ? undefined : status,
         date: date || undefined,
         type: type || undefined,
+        sort: sort && sort !== "received" ? sort : undefined,
       };
       console.log("[useAdmin] getAllBookings request params:", params);
       const { data } = await api.get<BookingResponse>("/admin/bookings", {

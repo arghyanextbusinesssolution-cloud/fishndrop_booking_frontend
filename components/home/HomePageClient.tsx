@@ -11,7 +11,6 @@ import { HomeSections } from "@/components/home/HomeSections";
 import { NavSpinnerLink } from "@/components/shared/NavSpinnerLink";
 import { cn } from "@/lib/utils";
 import { AssistantBubble } from "./AssistantBubble";
-import { CallToBookPopup } from "./CallToBookPopup";
 
 export default function HomePageClient() {
   const router = useRouter();
@@ -105,8 +104,7 @@ export default function HomePageClient() {
         <Footer showCta={false} />
       </div>
 
-      {/* "Call us directly to book" popup (once per visit) + bottom-right assistant (its greeting is skipped here — the popup greets) */}
-      {!isLoading && !showDisclaimer && <CallToBookPopup />}
+      {/* Bottom-right assistant (no auto greeting on the homepage) */}
       {!isLoading && <AssistantBubble showGreeting={false} />}
     </div>
   );
