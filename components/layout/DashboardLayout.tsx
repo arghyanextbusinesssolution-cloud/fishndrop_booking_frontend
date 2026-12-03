@@ -314,7 +314,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="space-y-0.5">
             <p className="font-headline text-xl italic leading-none truncate max-w-[160px] text-[#C8A96A]">
-              {isAdmin ? "The Concierge" : isStaff ? (user?.name || "Staff Member") : isPromoter ? (user?.companyName || user?.name || "Promoter") : isVenueOwner ? (user?.name || "Venue Partner") : (user?.name || "Guest")}
+              {isAdmin ? "The Concierge" : isStaff ? (user?.name || "Staff Member") : isPromoter ? (user?.companyName || user?.name || "Organizer") : isVenueOwner ? (user?.name || "Venue Partner") : (user?.name || "Guest")}
             </p>
             <p className="text-[11px] uppercase tracking-widest text-[#C8A96A]/60 font-bold truncate max-w-[160px]">
               {isAdmin ? "System Admin" : isStaff ? "Employee" : isApprovedPromoter ? "Event Organizer" : isPromoter ? "Pending Approval" : isVenueOwner ? "Venue Partner" : "Tropica Guest"}

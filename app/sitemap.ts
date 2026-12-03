@@ -15,6 +15,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/book-table", priority: 0.9, changeFrequency: "weekly" },
   { path: "/our-dining", priority: 0.8, changeFrequency: "monthly" },
   { path: "/events", priority: 0.8, changeFrequency: "daily" },
+  { path: "/create-event", priority: 0.8, changeFrequency: "monthly" },
   { path: "/gallery", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/book-tour", priority: 0.6, changeFrequency: "monthly" },

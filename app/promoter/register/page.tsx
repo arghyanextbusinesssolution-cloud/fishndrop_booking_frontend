@@ -160,7 +160,7 @@ export default function PromoterRegisterPage() {
           setAuth(data.user, data.token);
 
           if (data.user.role === "promoter") {
-            toast.success("Welcome to your Promoter Dashboard!");
+            toast.success("Welcome to your Organizer Dashboard!");
             router.push("/promoter");
           } else if (data.user.role === "staff") {
             toast.success("Welcome, Employee!");
@@ -170,7 +170,7 @@ export default function PromoterRegisterPage() {
             router.push("/admin");
           } else {
             // User exists but has not completed promoter application details
-            toast("Please complete your promoter details to finish onboarding.");
+            toast("Please complete your organizer details to finish onboarding.");
             setActiveTab("signup");
           }
         }
@@ -254,8 +254,8 @@ export default function PromoterRegisterPage() {
     <TropicaAuthShell
       size="xl"
       tagline="Partner & Organizer Portal"
-      eyebrow={activeTab === "signup" ? "Become a partner" : "Welcome back, partner"}
-      title={activeTab === "signup" ? "Promoter sign up" : "Promoter sign in"}
+      eyebrow={activeTab === "signup" ? "Become an event organizer" : "Welcome back, organizer"}
+      title={activeTab === "signup" ? "Event Organizer sign up" : "Event Organizer sign in"}
       subtitle="Verify with a text code from your US, Canada or India number. Sell tickets and get paid out through Stripe Connect."
       footer={
         <div className="space-y-2 text-center">
@@ -520,7 +520,7 @@ export default function PromoterRegisterPage() {
 
                   <div className="space-y-1 pb-2 border-b border-[#C8A96A]/15">
                     <h3 className="font-headline text-xl text-white font-bold">2. Partner &amp; Organizer Details</h3>
-                    <p className="text-xs text-white/50">Complete your profile to create your promoter account.</p>
+                    <p className="text-xs text-white/50">Complete your profile to create your event organizer account.</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -563,7 +563,7 @@ export default function PromoterRegisterPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="promoter@domain.com"
+                        placeholder="you@domain.com"
                         className={tropicaInputBare}
                       />
                     </div>

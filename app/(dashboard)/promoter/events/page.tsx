@@ -87,7 +87,7 @@ export default function PromoterEventsPage() {
     <div className="p-4 sm:p-6 md:p-10 max-w-6xl mx-auto space-y-6 text-white">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[#C8A96A] font-bold">Promoter</p>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-[#C8A96A] font-bold">Organizer</p>
           <h1 className="text-3xl font-headline italic">My Events</h1>
           <p className="text-xs text-white/60 mt-1">Tickets sold, revenue and check-ins for every event you run.</p>
         </div>

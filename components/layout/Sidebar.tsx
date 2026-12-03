@@ -62,7 +62,7 @@ export function Sidebar({ closeMobile }: { closeMobile?: () => void }) {
   } else if (user?.role === "promoter") {
     if (user?.promoterStatus === "approved") {
       links = [
-        { href: "/promoter", label: "Promoter Dashboard" },
+        { href: "/promoter", label: "Organizer Dashboard" },
         { href: "/promoter/analytics", label: "Events" },
         { href: "/promoter/events", label: "My Events" },
         { href: "/promoter/events/new", label: "Create Event" },
@@ -83,7 +83,7 @@ export function Sidebar({ closeMobile }: { closeMobile?: () => void }) {
         <p className="font-heading text-2xl text-[var(--accent)]">Tropica</p>
         {user?.role === "promoter" && (
           <span className="text-[10px] uppercase font-bold tracking-widest text-gold-gradient">
-            Promoter Portal
+            Organizer Portal
           </span>
         )}
       </div>

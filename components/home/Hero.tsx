@@ -1,25 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { CalendarHeart, Ticket } from 'lucide-react';
 import { NavSpinnerLink } from '@/components/shared/NavSpinnerLink';
-import { useAuthStore } from '@/store/authStore';
-
-/** Promoters go straight to the event form; everyone else starts by registering as a promoter. */
-const useCreateEventHref = () => {
-    const role = useAuthStore((s) => s.user?.role);
-    const [href, setHref] = useState('/promoter/register');
-    // Resolved after mount so the server and first client render match
-    useEffect(() => setHref(role === 'promoter' ? '/promoter/events/new' : '/promoter/register'), [role]);
-    return href;
-};
 
 interface HeroProps {
     onTableReservationClick?: () => void;
 }
 
 export const Hero = ({ onTableReservationClick }: HeroProps) => {
-    const createEventHref = useCreateEventHref();
     return (
         <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden pt-24 md:pt-32 pb-24">
             {/* Background Media */}
@@ -68,14 +57,14 @@ export const Hero = ({ onTableReservationClick }: HeroProps) => {
                         </span>
                     </NavSpinnerLink>
                     <NavSpinnerLink
-                        href={createEventHref}
+                        href="/create-event"
                         className="group rounded-2xl border-2 border-[#C8A96A]/70 bg-black/45 backdrop-blur-sm text-white p-5 md:p-6 hover:bg-black/60 hover:border-[#E8CB8A] hover:scale-[1.02] transition-all"
                     >
                         <span className="flex items-center gap-2 font-label text-xs md:text-sm uppercase tracking-[0.18em] font-black text-[#E8CB8A]">
                             <Ticket className="w-5 h-5" /> Create an event / sell tickets
                         </span>
                         <span className="block mt-2 text-xs md:text-sm font-semibold leading-snug text-white/90">
-                            For promoters &amp; public events · host at Tropica or your own location
+                            For event organizers, businesses &amp; hosts · Tropica, partner venues or your own location
                         </span>
                         <span className="block mt-1 text-[11px] md:text-xs text-white/60 leading-snug">
                             Ticket link to share, sales &amp; attendee dashboard, QR check-in.

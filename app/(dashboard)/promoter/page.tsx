@@ -266,7 +266,7 @@ export default function PromoterDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
             <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
               <span className="text-white/40 uppercase tracking-wider text-[10px]">Organizer / Brand</span>
-              <p className="text-white font-bold text-sm">{user?.companyName || "Independent Promoter"}</p>
+              <p className="text-white font-bold text-sm">{user?.companyName || "Independent Organizer"}</p>
             </div>
             <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 space-y-1">
               <span className="text-white/40 uppercase tracking-wider text-[10px]">Contact Name</span>
@@ -303,7 +303,7 @@ export default function PromoterDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-[#C8A96A] block">
-            Promoter Command Center
+            Organizer Command Center
           </span>
           <h1 className="text-3xl md:text-4xl font-headline italic text-white">Event & Ticket Sales</h1>
           <p className="text-xs text-white/60">
@@ -386,7 +386,7 @@ export default function PromoterDashboardPage() {
             <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-bold text-emerald-400 font-headline">${(stats?.netEarnings || 0).toLocaleString()}</div>
-          <p className="text-[11px] text-white/50">Eligible promoter payout</p>
+          <p className="text-[11px] text-white/50">Eligible organizer payout</p>
         </div>
 
         <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">

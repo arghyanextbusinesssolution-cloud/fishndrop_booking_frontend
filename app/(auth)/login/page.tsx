@@ -35,11 +35,11 @@ export default function LoginPage() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] uppercase font-bold tracking-widest">
             <Link href="/partner?tab=login" className="text-[#C8A96A] hover:text-white transition-colors">
-              Promoter Login
+              Organizer Login
             </Link>
             <span className="text-white/20">•</span>
             <Link href="/partner?tab=signup" className="text-[#C8A96A] hover:text-white transition-colors">
-              Promoter Sign Up
+              Event Organizer Sign Up
             </Link>
             <span className="text-white/20">•</span>
             <Link href="/employee-login" className="text-[#C8A96A] hover:text-white transition-colors">
