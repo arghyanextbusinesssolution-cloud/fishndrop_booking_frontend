@@ -15,7 +15,8 @@ import {
   Sliders,
   CheckCircle2,
   ChefHat,
-  Info
+  Info,
+  Video
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -27,6 +28,16 @@ import {
   getCateringRestaurant
 } from "@/lib/cateringRestaurants";
 import { RestaurantNoticeModal } from "./RestaurantNoticeModal";
+import { VendorPickerModal } from "@/components/vendors/VendorPickerModal";
+import type { VendorSelection } from "@/components/vendors/types";
+
+/** Marketplace vendor categories offered as add-ons (popup lists the independent vendors). */
+const VENDOR_ADDONS: Array<{ slug: string; name: string; title: string; icon: string; blurb: string }> = [
+  { slug: "dj", name: "DJ", title: "Live DJ & Music", icon: "music", blurb: "Tropica house DJ or an independent DJ" },
+  { slug: "photographer", name: "Photographer", title: "Photography", icon: "camera", blurb: "Capture every moment" },
+  { slug: "videographer", name: "Videographer", title: "Videography", icon: "video", blurb: "Highlight reels & films" },
+  { slug: "chef", name: "Private Chef", title: "Private Chef", icon: "chef", blurb: "A chef cooks for your party" }
+];
 
 interface StepAddonCardsHubProps {
   onNext: (data: {
@@ -40,7 +51,13 @@ interface StepAddonCardsHubProps {
     /** Optional portion style per dish: individual / half_tray / full_tray ("" = restaurant decides). */
     dishPortions: Record<string, PortionOption>;
     cateringNotes: string;
+    /** Independent vendors picked in the popup — sent as booking requests after checkout. */
+    vendorSelections: VendorSelection[];
   }) => void;
+  /** Event details used to filter + price marketplace vendors. */
+  eventDate?: string | null;
+  eventHours?: number;
+  initialVendorSelections?: VendorSelection[];
   /** Party size — the default "serves N people" for each dish. */
   guestCount?: number;
   initialDishPortions?: Record<string, PortionOption>;
@@ -63,8 +80,23 @@ export function StepAddonCardsHub({
   initialDishQuantities = {},
   initialCateringNotes = "",
   initialDishPortions = {},
-  guestCount = 10
+  guestCount = 10,
+  eventDate = null,
+  eventHours = 5,
+  initialVendorSelections = []
 }: StepAddonCardsHubProps) {
+  // Marketplace vendors chosen in the add-on popups, one per category
+  const [vendorSelections, setVendorSelections] = useState<Record<string, VendorSelection>>(() =>
+    Object.fromEntries(initialVendorSelections.map((v) => [v.categorySlug, v]))
+  );
+  const [picker, setPicker] = useState<(typeof VENDOR_ADDONS)[number] | null>(null);
+  const setVendorFor = (slug: string, sel: VendorSelection | null) =>
+    setVendorSelections((prev) => {
+      const next = { ...prev };
+      if (sel) next[slug] = sel;
+      else delete next[slug];
+      return next;
+    });
   // Navigation inside the Addon Step: "hub" | "dj" | "photography" | "restaurant"
   const [subView, setSubView] = useState<"hub" | "dj" | "photography" | "restaurant">("hub");
 
@@ -132,7 +164,8 @@ export function StepAddonCardsHub({
       selectedDishes,
       dishQuantities,
       dishPortions,
-      cateringNotes
+      cateringNotes,
+      vendorSelections: Object.values(vendorSelections)
     });
   };
 
@@ -757,7 +790,7 @@ export function StepAddonCardsHub({
           Add-Ons
         </h2>
         <p className="text-white/50 font-body text-sm sm:text-base font-light max-w-md mx-auto">
-          Select any of the 3 curated add-ons below to customize your event, or proceed directly to checkout.
+          Add music, photos, video or a private chef to your event — or go straight to checkout.
         </p>
       </header>
 
@@ -804,7 +837,7 @@ export function StepAddonCardsHub({
             {/* Select Button */}
             <button
               type="button"
-              onClick={() => setSubView("dj")}
+              onClick={() => setPicker(VENDOR_ADDONS[0])}
               className={cn(
                 "py-2 px-3.5 sm:px-4 rounded-lg font-label uppercase tracking-widest text-[9px] sm:text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap",
                 needDj
@@ -833,7 +866,7 @@ export function StepAddonCardsHub({
 
             <div className="flex-1 min-w-0">
               <h3 className="font-headline text-sm sm:text-base text-white leading-snug">
-                Photography / Videography
+                Photography
               </h3>
               <span
                 className={cn(
@@ -853,7 +886,7 @@ export function StepAddonCardsHub({
 
             <button
               type="button"
-              onClick={() => setSubView("photography")}
+              onClick={() => setPicker(VENDOR_ADDONS[1])}
               className={cn(
                 "py-2 px-3.5 sm:px-4 rounded-lg font-label uppercase tracking-widest text-[9px] sm:text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap",
                 needPhotographer
@@ -865,6 +898,98 @@ export function StepAddonCardsHub({
             </button>
           </div>
         </div>
+
+        {/* Marketplace vendor cards: chosen vendor for DJ/Photo + Videography + Private Chef */}
+        {VENDOR_ADDONS.map((c) => {
+          const sel = vendorSelections[c.slug];
+          const isHouseCard = c.slug === "dj" || c.slug === "photographer";
+          if (isHouseCard && !sel) return null; // the house cards above already open this popup
+          return (
+            <div
+              key={c.slug}
+              className={cn(
+                "rounded-2xl p-3.5 sm:p-4 border transition-all duration-300",
+                sel ? "bg-[#C8A96A]/10 border-[#C8A96A] shadow-[0_0_20px_rgba(200,169,106,0.15)]" : "bg-[#121614] border-white/10 hover:border-[#C8A96A]/40"
+              )}
+            >
+              <div className="flex items-center gap-3">
+                {sel?.vendorPhoto ? (
+                  <img src={sel.vendorPhoto} alt="" className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-[#C8A96A]/40 shrink-0" />
+                ) : (
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#C8A96A]/20 border border-[#C8A96A]/40 flex items-center justify-center text-[#C8A96A] shrink-0">
+                    {c.slug === "chef" ? <ChefHat className="w-5 h-5" /> : c.slug === "dj" ? <Music className="w-5 h-5" /> : c.slug === "videographer" ? <Video className="w-5 h-5" /> : <Camera className="w-5 h-5" />}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-headline text-sm sm:text-base text-white leading-snug truncate">{sel ? `${c.name}: ${sel.vendorName}` : c.title}</h3>
+                  <span
+                    className={cn(
+                      "inline-block mt-0.5 text-[8px] sm:text-[9px] font-bold uppercase tracking-widest px-2 py-[2px] rounded-full font-label",
+                      sel ? "bg-[#C8A96A] text-[#0d1612]" : "bg-[#C8A96A]/20 text-[#C8A96A] border border-[#C8A96A]/30"
+                    )}
+                  >
+                    {sel ? `✓ ${sel.optionName}` : "Optional"}
+                  </span>
+                </div>
+                <span className="font-headline text-lg sm:text-xl text-[#E3C281] font-bold shrink-0">
+                  {sel ? (sel.needsQuote ? "Quote" : `$${sel.customerPrice.toLocaleString()}`) : "Browse"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPicker(c)}
+                  className={cn(
+                    "py-2 px-3.5 sm:px-4 rounded-lg font-label uppercase tracking-widest text-[9px] sm:text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap",
+                    sel ? "bg-white/10 text-white hover:bg-white/20 border border-white/20" : "bg-[#C8A96A] text-[#0d1612] hover:bg-[#d8b97a]"
+                  )}
+                >
+                  {sel ? "Change" : "Select →"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
+        {picker && (
+          <VendorPickerModal
+            categorySlug={picker.slug}
+            categoryName={picker.name}
+            icon={picker.icon}
+            event={{ date: eventDate, guests: guestCount, hours: eventHours }}
+            selected={vendorSelections[picker.slug]}
+            onSelect={(sel) => {
+              setVendorFor(picker.slug, sel);
+              // An independent DJ/photographer replaces Tropica's house one
+              if (sel && picker.slug === "dj") setNeedDj(false);
+              if (sel && picker.slug === "photographer") setNeedPhotographer(false);
+            }}
+            onClose={() => setPicker(null)}
+            house={
+              picker.slug === "dj"
+                ? {
+                    title: "Tropica House DJ",
+                    subtitle: "Our resident DJ · 5 hours · instant confirmation",
+                    priceLabel: "$300",
+                    selected: needDj,
+                    onChoose: () => {
+                      setVendorFor("dj", null);
+                      setSubView("dj");
+                    }
+                  }
+                : picker.slug === "photographer" || picker.slug === "videographer"
+                ? {
+                    title: "Tropica House Photo / Video",
+                    subtitle: "$300 for 2 hours, $150 each extra hour · instant confirmation",
+                    priceLabel: "$300+",
+                    selected: needPhotographer,
+                    onChoose: () => {
+                      if (picker.slug === "photographer") setVendorFor("photographer", null);
+                      setSubView("photography");
+                    }
+                  }
+                : undefined
+            }
+          />
+        )}
 
         {/* CARD 3: Restaurant & Catering */}
         <div
@@ -930,14 +1055,15 @@ export function StepAddonCardsHub({
             </span>
           </div>
           <div className="text-white text-sm">
-            {totalAddonsPrice > 0 || hasCatering ? (
+            {totalAddonsPrice > 0 || hasCatering || Object.keys(vendorSelections).length ? (
               <span className="text-white/80">
                 Selected:{" "}
                 <strong className="text-[#E3C281]">
                   {[
                     needDj ? "DJ ($300)" : null,
                     needPhotographer ? `Photo (${photographerHours}h - $${photographerCost})` : null,
-                    hasCatering ? `Menu (${selectedDishes.length} dishes)` : null
+                    hasCatering ? `Menu (${selectedDishes.length} dishes)` : null,
+                    ...Object.values(vendorSelections).map((v) => `${v.vendorName} (${v.needsQuote ? "quote" : `$${v.customerPrice}`})`)
                   ]
                     .filter(Boolean)
                     .join(", ")}
@@ -947,6 +1073,12 @@ export function StepAddonCardsHub({
               <span className="text-white/50 italic">No add-ons currently selected.</span>
             )}
           </div>
+          {Object.keys(vendorSelections).length > 0 && (
+            <p className="text-[11px] text-white/45 max-w-md">
+              Independent vendors aren&apos;t charged today: they get your request after checkout and confirm within 24h, then you pay them through
+              Tropica from &ldquo;Event Services&rdquo; in your account.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">

@@ -37,7 +37,12 @@ import {
   MailOpen,
   Database,
   Store,
+  Music2,
+  Sparkles,
+  UserCog,
+  Star,
 } from "lucide-react";
+import api from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
@@ -51,12 +56,14 @@ const SidebarItem = ({
   href,
   active,
   onClick,
+  badge,
 }: {
   icon: any;
   label: string;
   href: string;
   active: boolean;
   onClick?: () => void;
+  badge?: number;
 }) => (
   <Link
     href={href}
@@ -86,6 +93,9 @@ const SidebarItem = ({
     >
       {label}
     </span>
+    {badge ? (
+      <span className="ml-auto rounded-full bg-[#C8A96A] text-[#0d1612] text-[10px] font-bold px-2 py-0.5">{badge}</span>
+    ) : null}
   </Link>
 );
 
@@ -125,7 +135,22 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const isPromoter = user?.role === "promoter";
   const isApprovedPromoter = isPromoter && user?.promoterStatus === "approved";
   const isVenueOwner = user?.role === "venue_owner";
-  const isGuestUser = !!user && !isAdmin && !isStaff && !isPromoter && !isVenueOwner;
+  const isVendor = user?.role === "vendor";
+  const isGuestUser = !!user && !isAdmin && !isStaff && !isPromoter && !isVenueOwner && !isVendor;
+
+  // Badge on "Vendors": applications + rate changes waiting for staff
+  const [vendorAttention, setVendorAttention] = useState(0);
+  useEffect(() => {
+    if (!isAdmin && !isStaff) return;
+    let cancelled = false;
+    api
+      .get("/admin/vendors/summary")
+      .then(({ data }) => !cancelled && setVendorAttention(data?.summary?.needsAttention || 0))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, isStaff, pathname]);
   const upcoming = useUpcomingParties(isGuestUser);
   const nextUp = upcoming?.[0];
 
@@ -149,6 +174,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { icon: Ticket, label: "Verify Events", href: "/admin/events" },
     { icon: UserPlus, label: "Employees", href: "/admin/employees" },
     { icon: Store, label: "Venue Owners", href: "/admin/venue-owners" },
+    { icon: Music2, label: "Vendors", href: "/admin/vendors", badge: vendorAttention },
+    { icon: Sparkles, label: "Vendor Bookings", href: "/admin/vendor-bookings" },
     { icon: QrCode, label: "Door QR Check-In", href: "/admin/check-in" },
     { icon: UtensilsCrossed, label: "Restaurants & Catering", href: "/admin/catering" },
     { icon: TableProperties, label: "Tables", href: "/admin/tables" },
@@ -173,6 +200,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { icon: TableProperties, label: "Tables", href: "/employee/tables" },
     { icon: UtensilsCrossed, label: "Restaurants & Catering", href: "/employee/catering" },
     { icon: Store, label: "Venue Owners", href: "/employee/venue-owners" },
+    { icon: Music2, label: "Vendors", href: "/employee/vendors", badge: vendorAttention },
+    { icon: Sparkles, label: "Vendor Bookings", href: "/employee/vendor-bookings" },
+  ];
+
+  // Event vendors (DJs, chefs, photographers…) — self sign-up, activated by staff
+  const vendorNavItems = [
+    { icon: LayoutDashboard, label: "Dashboard", href: "/vendor-portal" },
+    { icon: MailOpen, label: "Booking Requests", href: "/vendor-portal/requests" },
+    { icon: CalendarDays, label: "My Bookings", href: "/vendor-portal/bookings" },
+    { icon: UserCog, label: "My Profile", href: "/vendor-portal/profile" },
+    { icon: DollarSign, label: "Rates & Packages", href: "/vendor-portal/rates" },
+    { icon: Lock, label: "Availability", href: "/vendor-portal/availability" },
   ];
 
   const promoterNavItems = [
@@ -208,6 +247,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { icon: MailOpen, label: "Invitations", href: "/user/invites" },
     { icon: UtensilsCrossed, label: "Venue Bookings", href: "/user/venue-bookings" },
     { icon: Store, label: "Partner Venues", href: "/user/marketplace-bookings" },
+    { icon: Star, label: "Event Services", href: "/user/vendor-bookings" },
     { icon: User, label: "Dining Profile", href: "/user/profile" },
   ];
 
@@ -217,6 +257,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     ? staffNavItems
     : isVenueOwner
     ? venueOwnerNavItems
+    : isVendor
+    ? vendorNavItems
     : isApprovedPromoter
     ? promoterNavItems
     : isPromoter
@@ -224,7 +266,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     : userNavItems;
 
   const isActive = (href: string) => {
-    if (href === "/admin" || href === "/user" || href === "/promoter" || href === "/employee" || href === "/partner-portal") {
+    if (href === "/admin" || href === "/user" || href === "/promoter" || href === "/employee" || href === "/partner-portal" || href === "/vendor-portal") {
       return pathname === href;
     }
     if (!(pathname === href || pathname.startsWith(`${href}/`))) return false;
@@ -353,7 +395,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          {!isAdmin && !isStaff && !isPromoter && !isVenueOwner && (
+          {!isAdmin && !isStaff && !isPromoter && !isVenueOwner && !isVendor && (
             <div className="px-8 pt-8">
               <Link
                 href="/"

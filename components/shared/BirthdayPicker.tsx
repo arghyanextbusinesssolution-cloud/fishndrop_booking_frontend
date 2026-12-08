@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -87,14 +87,42 @@ export function BirthdayPicker({ value, onChange, compact = false, className }: 
   };
 
   const done = month !== "" && day !== "";
-  const selectCls = cn(
-    "w-full appearance-none rounded-xl border bg-white/[0.04] pl-4 pr-10 font-semibold text-white focus:outline-none focus:border-[#C8A96A] transition-colors cursor-pointer [color-scheme:dark]",
-    compact ? "py-2.5 text-sm" : "py-3.5 text-base",
-    "border-white/15 hover:border-white/30"
-  );
+  const [open, setOpen] = useState<"month" | "day" | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Close the popover on outside click / Escape
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const triggerCls = (active: boolean, filled: boolean) =>
+    cn(
+      "w-full flex items-center justify-between rounded-xl border bg-white/[0.04] pl-4 pr-3.5 font-semibold transition-colors cursor-pointer text-left",
+      compact ? "py-2.5 text-sm" : "py-3.5 text-base",
+      active ? "border-[#C8A96A]" : "border-white/15 hover:border-white/30",
+      filled ? "text-white" : "text-white/40"
+    );
+  const panelCls =
+    "absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl border border-[#C8A96A]/30 bg-[#0b1511] shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-2.5";
+  const cellCls = (on: boolean) =>
+    cn(
+      "rounded-lg text-sm font-semibold transition-colors",
+      on ? "bg-[#C8A96A] text-[#0d1612]" : "text-white/80 hover:bg-[#C8A96A]/15 hover:text-white"
+    );
+  const dayCount = month === "" ? 31 : daysIn(month);
 
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full", className)} ref={rootRef}>
       <div
         className={cn(
           "rounded-2xl border px-4 transition-colors",
@@ -108,42 +136,74 @@ export function BirthdayPicker({ value, onChange, compact = false, className }: 
           {done && <p className="ml-auto text-sm font-semibold text-white">{MONTHS[month as number]} {day}</p>}
         </div>
 
-        <div className="grid grid-cols-[1.6fr_1fr] gap-3">
-          <label className="relative block">
-            <span className="sr-only">Month</span>
-            <select
-              aria-label="Birthday month"
-              value={month === "" ? "" : String(month)}
-              onChange={(e) => pickMonth(e.target.value === "" ? "" : Number(e.target.value))}
-              className={selectCls}
-            >
-              <option value="" className="bg-[#0b1511]">Month</option>
-              {MONTHS.map((name, m) => (
-                <option key={name} value={m} className="bg-[#0b1511]">
-                  {name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-          </label>
+        <div className="relative grid grid-cols-[1.6fr_1fr] gap-3">
+          <button
+            type="button"
+            aria-label="Birthday month"
+            aria-expanded={open === "month"}
+            onClick={() => setOpen(open === "month" ? null : "month")}
+            className={triggerCls(open === "month", month !== "")}
+          >
+            {month === "" ? "Month" : MONTHS[month]}
+            <ChevronDown className={cn("w-4 h-4 text-white/50 transition-transform", open === "month" && "rotate-180")} />
+          </button>
 
-          <label className="relative block">
-            <span className="sr-only">Day</span>
-            <select
-              aria-label="Birthday day"
-              value={day === "" ? "" : String(day)}
-              onChange={(e) => pickDay(e.target.value === "" ? "" : Number(e.target.value))}
-              className={selectCls}
-            >
-              <option value="" className="bg-[#0b1511]">Day</option>
-              {Array.from({ length: month === "" ? 31 : daysIn(month) }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={d} className="bg-[#0b1511]">
-                  {d}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-          </label>
+          <button
+            type="button"
+            aria-label="Birthday day"
+            aria-expanded={open === "day"}
+            onClick={() => setOpen(open === "day" ? null : "day")}
+            className={triggerCls(open === "day", day !== "")}
+          >
+            {day === "" ? "Day" : day}
+            <ChevronDown className={cn("w-4 h-4 text-white/50 transition-transform", open === "day" && "rotate-180")} />
+          </button>
+
+          {open === "month" && (
+            <div className={panelCls} role="listbox" aria-label="Choose month">
+              <div className="grid grid-cols-3 gap-1.5">
+                {MONTHS.map((name, m) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="option"
+                    aria-selected={month === m}
+                    onClick={() => {
+                      pickMonth(m);
+                      // Go straight on to the day
+                      setOpen(day === "" ? "day" : null);
+                    }}
+                    className={cn(cellCls(month === m), "py-2.5")}
+                  >
+                    {name.slice(0, 3)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {open === "day" && (
+            <div className={panelCls} role="listbox" aria-label="Choose day">
+              {month !== "" && <p className="px-1 pb-2 text-[10px] uppercase tracking-[0.2em] font-bold text-[#C8A96A]/80">{MONTHS[month]}</p>}
+              <div className="grid grid-cols-7 gap-1">
+                {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    role="option"
+                    aria-selected={day === d}
+                    onClick={() => {
+                      pickDay(d);
+                      setOpen(month === "" ? "month" : null);
+                    }}
+                    className={cn(cellCls(day === d), "h-9")}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

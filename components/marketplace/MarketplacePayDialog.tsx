@@ -15,8 +15,8 @@ export interface PayableBooking {
   venueName: string;
   venue?: { name: string; logoUrl?: string; theme?: { primary?: string } };
   date: string;
-  startTime: string;
-  endTime: string;
+  startTime?: string;
+  endTime?: string;
   guests: number;
   customerPrice: number;
   amountPaid: number;
@@ -29,6 +29,8 @@ interface Props {
   onClose: () => void;
   /** Called with the refreshed booking after the server has recorded the payment. */
   onPaid: (updated: unknown, status: "succeeded" | "processing") => void;
+  /** API base for pay/verify — partner venues by default; event vendors use "/vendors/requests". */
+  apiBase?: string;
 }
 
 const money = (n = 0) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -40,7 +42,7 @@ const apiError = (err: unknown, fallback: string) =>
   (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
 
 /** Stripe card payment for a partner-venue booking (deposit, full price, or balance). */
-export const MarketplacePayDialog = ({ booking, onClose, onPaid }: Props) => {
+export const MarketplacePayDialog = ({ booking, onClose, onPaid, apiBase = "/marketplace/requests" }: Props) => {
   const [intent, setIntent] = useState<{ clientSecret: string; amount: number; kind: "deposit" | "full" | "balance" } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,13 +50,13 @@ export const MarketplacePayDialog = ({ booking, onClose, onPaid }: Props) => {
   useEffect(() => {
     let cancelled = false;
     api
-      .post(`/marketplace/requests/${booking._id}/pay`)
+      .post(`${apiBase}/${booking._id}/pay`)
       .then(({ data }) => !cancelled && setIntent({ clientSecret: data.clientSecret, amount: data.amount, kind: data.kind }))
       .catch((err) => !cancelled && setError(apiError(err, "Couldn't start the payment. Please try again.")));
     return () => {
       cancelled = true;
     };
-  }, [booking._id]);
+  }, [booking._id, apiBase]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
@@ -108,9 +110,12 @@ export const MarketplacePayDialog = ({ booking, onClose, onPaid }: Props) => {
               <span className="flex items-center gap-1.5">
                 <CalendarDays className="w-4 h-4 text-[#C8A96A]" /> {format(new Date(`${booking.date}T12:00:00`), "EEE, MMM d, yyyy")}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#C8A96A]" /> {time12(booking.startTime)} – {time12(booking.endTime)}
-              </span>
+              {booking.startTime && (
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#C8A96A]" /> {time12(booking.startTime)}
+                  {booking.endTime ? ` – ${time12(booking.endTime)}` : ""}
+                </span>
+              )}
             </div>
             <div className="border-t border-white/10 pt-3 space-y-1.5">
               <Row label="Booking total" value={money(booking.customerPrice)} />
@@ -162,7 +167,7 @@ export const MarketplacePayDialog = ({ booking, onClose, onPaid }: Props) => {
                 onBusy={setBusy}
                 onDone={async (paymentIntentId) => {
                   try {
-                    const { data } = await api.post(`/marketplace/requests/${booking._id}/verify-payment`, { paymentIntentId });
+                    const { data } = await api.post(`${apiBase}/${booking._id}/verify-payment`, { paymentIntentId });
                     onPaid(data.booking, data.status);
                   } catch {
                     // Stripe took the money; the webhook will record it even if this call failed.

@@ -7,6 +7,8 @@ import toast from "react-hot-toast";
 import { CalendarDays, CheckCircle2, Clock, Loader2, MapPin, PartyPopper, Send, Users } from "lucide-react";
 import api from "@/lib/axios";
 import type { CustomerPrice, MarketplaceVenue } from "@/types";
+import type { VendorSelection } from "@/components/vendors/types";
+import { sendVendorRequests } from "@/lib/vendorRequests";
 
 interface Props {
   venue: MarketplaceVenue;
@@ -21,6 +23,7 @@ interface Props {
     price?: CustomerPrice;
     occasion: string;
     guestDetails: { name: string; email: string; phone: string; dateOfBirth?: string };
+    vendorSelections?: VendorSelection[];
   };
 }
 
@@ -61,6 +64,24 @@ export const StepVenueRequestSummary = ({ venue, data }: Props) => {
         notes
       });
       setSubmitted({ bookingNumber: res.booking?.bookingNumber });
+      if (!res.duplicate && res.booking?._id) {
+        await sendVendorRequests(
+          data.vendorSelections,
+          {
+            date: data.date,
+            time: data.time,
+            durationHours: data.durationHours,
+            guests: data.guests,
+            occasion: data.occasion,
+            notes,
+            venueName: venue.name,
+            customerName: data.guestDetails.name,
+            customerEmail: data.guestDetails.email,
+            customerPhone: data.guestDetails.phone
+          },
+          { linkedMarketplaceBookingId: res.booking._id }
+        );
+      }
       if (res.duplicate) toast("You already requested this slot — we're on it.");
     } catch (err: unknown) {
       toast.error((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Couldn't send your request. Please try again.");

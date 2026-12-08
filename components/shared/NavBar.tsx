@@ -95,6 +95,14 @@ export const NavBar = () => {
 
         {/* Right Navigation & Actions */}
         <div className="flex items-center gap-3 sm:gap-4">
+          {/* Join as a Vendor (DJs, chefs, photographers, videographers) */}
+          <NavSpinnerLink
+            href="/vendors/join"
+            className="hidden lg:inline-flex items-center text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-white/75 hover:text-[#E5C77A] px-2 py-2.5 transition-colors duration-300 font-bold whitespace-nowrap"
+          >
+            Join as Vendor
+          </NavSpinnerLink>
+
           {/* Book Private Space Button */}
           <NavSpinnerLink
             href="/book-venue"
@@ -159,6 +167,13 @@ export const NavBar = () => {
                 className="block text-center text-xs uppercase tracking-[0.2em] text-[#E5C77A] border border-[#C8A96A]/40 py-3 rounded-full hover:bg-[#C8A96A]/10 font-bold"
               >
                 Book Private Space ($800 · 5 Hours)
+              </Link>
+              <Link
+                href="/vendors/join"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-center text-xs uppercase tracking-[0.2em] text-white/80 border border-white/15 py-3 rounded-full hover:border-[#C8A96A]/50 hover:text-[#E5C77A] font-bold"
+              >
+                Join as a Vendor (DJ · Chef · Photo · Video)
               </Link>
             </div>
           </div>

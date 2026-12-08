@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const authPages = ["/login", "/register", "/admin-login", "/employee-login", "/staff-login", "/seo-login", "/partner-login"];
+const authPages = ["/login", "/register", "/admin-login", "/employee-login", "/staff-login", "/seo-login", "/partner-login", "/vendor-login"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -28,6 +28,9 @@ export function middleware(request: NextRequest) {
     }
     if (role === "venue_owner") {
       return NextResponse.redirect(new URL("/partner-portal", request.url));
+    }
+    if (role === "vendor") {
+      return NextResponse.redirect(new URL("/vendor-portal", request.url));
     }
     return NextResponse.redirect(new URL("/user", request.url));
   }
@@ -67,6 +70,17 @@ export function middleware(request: NextRequest) {
   }
   if (role === "venue_owner" && (isUserRoute || isAdminRoute || isEmployeeRoute || isProtectedPromoterRoute)) {
     return NextResponse.redirect(new URL("/partner-portal", request.url));
+  }
+
+  // Vendor portal: event vendors only (DJs, chefs, photographers…)
+  const isVendorPortalRoute = cleanPath === "/vendor-portal" || cleanPath.startsWith("/vendor-portal/");
+  if (isVendorPortalRoute) {
+    if (!hasSession) return NextResponse.redirect(new URL("/vendor-login", request.url));
+    if (role !== "vendor") return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.next();
+  }
+  if (role === "vendor" && (isUserRoute || isAdminRoute || isEmployeeRoute || isProtectedPromoterRoute || isPartnerPortalRoute)) {
+    return NextResponse.redirect(new URL("/vendor-portal", request.url));
   }
 
   // Require session for protected areas
@@ -140,6 +154,9 @@ export const config = {
     "/promoter/:path*",
     "/partner-login",
     "/partner-portal",
-    "/partner-portal/:path*"
+    "/partner-portal/:path*",
+    "/vendor-login",
+    "/vendor-portal",
+    "/vendor-portal/:path*"
   ]
 };

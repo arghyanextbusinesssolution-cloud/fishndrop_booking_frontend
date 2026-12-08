@@ -30,6 +30,7 @@ import { cn, formatTimeTo12Hour, formatBookingDate } from "@/lib/utils";
 import { getAttributionPayload, trackMetaConversion } from "@/lib/tracking";
 
 import { BookingPolicyModal } from "./BookingPolicyModal";
+import { sendVendorRequests } from "@/lib/vendorRequests";
 
 interface StepPrivateSummaryProps {
   bookingData: any;
@@ -344,6 +345,7 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
         value: customDeposit
       });
       toast.success("Zelle screenshot submitted! We're verifying your payment.");
+      await requestVendors(bookingId);
       // Not confirmed until the team verifies the transfer → "being verified" page (no invites / QR yet)
       router.push(`/user/payment/zelle-pending?bookingId=${bookingId}`);
     } catch (err: any) {
@@ -402,8 +404,28 @@ export default function StepPrivateSummary({ bookingData, onBack }: StepPrivateS
     }
   };
 
-  const handlePaymentSuccess = (bookingId: string, paymentIntentId?: string) => {
+  /** Independent vendors chosen in the add-on popup get their booking request now that the venue is booked. */
+  const requestVendors = (linkedBookingId: string) =>
+    sendVendorRequests(
+      bookingData.vendorSelections,
+      {
+        date: bookingData.date,
+        time: bookingData.time,
+        durationHours: bookingData.durationHours,
+        guests: bookingData.guests,
+        occasion: bookingData.occasion,
+        notes: bookingData.guestDetails?.notes,
+        venueName: "Tropica NYC",
+        customerName: bookingData.guestDetails?.name,
+        customerEmail: bookingData.guestDetails?.email,
+        customerPhone: bookingData.guestDetails?.phone
+      },
+      { linkedBookingId }
+    );
+
+  const handlePaymentSuccess = async (bookingId: string, paymentIntentId?: string) => {
     if (bookingId) {
+      await requestVendors(bookingId);
       let url = `/user/payment/confirmed?bookingId=${bookingId}`;
       if (paymentIntentId) url += `&payment_intent=${paymentIntentId}`;
       router.push(url);

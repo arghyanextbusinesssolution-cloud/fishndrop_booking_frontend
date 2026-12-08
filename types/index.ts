@@ -3,8 +3,9 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
-  role: "user" | "admin" | "owner" | "staff" | "promoter" | "seo" | "venue_owner";
+  role: "user" | "admin" | "owner" | "staff" | "promoter" | "seo" | "venue_owner" | "vendor";
   partnerVenue?: string;
+  vendor?: string;
   companyName?: string;
   promoterStatus?: "pending" | "approved" | "rejected";
   stripeConnectAccountId?: string;

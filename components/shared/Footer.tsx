@@ -51,6 +51,7 @@ export const Footer = ({ showCta = true }: { showCta?: boolean }) => {
                 <Link href="/about" className="text-sm hover:text-white transition-colors">About Us</Link>
                 <Link href="/our-dining" className="text-sm hover:text-white transition-colors">Our Dining</Link>
                 <Link href="/gallery" className="text-sm hover:text-white transition-colors">Gallery</Link>
+                <Link href="/vendors/join" className="text-sm hover:text-white transition-colors">Become a Vendor</Link>
               </div>
               <div className="flex flex-col gap-2">
                 <Link href="/blog" className="text-sm hover:text-white transition-colors">Blog & Stories</Link>

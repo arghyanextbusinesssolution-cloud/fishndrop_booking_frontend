@@ -20,7 +20,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     
     // Only redirect if we're sure auth check is complete
     if (!isAuthenticated) {
-      router.replace(pathname.startsWith("/seo") ? "/seo-login" : pathname.startsWith("/partner-portal") ? "/partner-login" : "/login");
+      router.replace(pathname.startsWith("/seo") ? "/seo-login" : pathname.startsWith("/partner-portal") ? "/partner-login" : pathname.startsWith("/vendor-portal") ? "/vendor-login" : "/login");
       return;
     }
 
@@ -44,6 +44,16 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         return;
       }
       if (pathname.startsWith("/partner-portal") && role !== "venue_owner") {
+        router.replace(role === "admin" || role === "owner" ? "/admin" : role === "staff" ? "/employee" : "/user");
+        return;
+      }
+
+      // Event vendors: vendor portal only; nobody else may use it
+      if (role === "vendor" && !pathname.startsWith("/vendor-portal")) {
+        router.replace("/vendor-portal");
+        return;
+      }
+      if (pathname.startsWith("/vendor-portal") && role !== "vendor") {
         router.replace(role === "admin" || role === "owner" ? "/admin" : role === "staff" ? "/employee" : "/user");
         return;
       }

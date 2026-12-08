@@ -20,6 +20,9 @@ import { StepVenueTime } from "@/components/marketplace/StepVenueTime";
 import { StepVenueRequestSummary } from "@/components/marketplace/StepVenueRequestSummary";
 import { VenueThemeProvider } from "@/components/marketplace/VenueThemeProvider";
 import type { CustomerPrice, MarketplaceVenue } from "@/types";
+import type { VendorSelection } from "@/components/vendors/types";
+import { StepEventServices } from "@/components/vendors/StepEventServices";
+import { ymd } from "@/lib/vendorRequests";
 
 type StepKey =
   | "date"
@@ -31,6 +34,7 @@ type StepKey =
   | "occasion"
   | "addons"
   | "checkout"
+  | "services"
   | "request";
 
 /** Tropica's own venue keeps its full flow (add-ons + deposit checkout). */
@@ -55,6 +59,7 @@ const PARTNER_STEPS: Array<{ key: StepKey; title: string }> = [
   { key: "verify", title: "Verification & Host" },
   { key: "birthday", title: "Birthday" },
   { key: "occasion", title: "Party Occasion" },
+  { key: "services", title: "Event Services" },
   { key: "request", title: "Send Request" }
 ];
 
@@ -83,6 +88,8 @@ interface PrivateBookingData {
   cateringNotes?: string;
   needDecoration: boolean;
   decorationStyle?: string;
+  /** Independent vendors picked in the add-on popups (requested after checkout). */
+  vendorSelections?: VendorSelection[];
   guestDetails: {
     name: string;
     email: string;
@@ -248,6 +255,16 @@ export const PrivateBookingWizard = () => {
               onNext={handleNext}
             />
           );
+        case "services":
+          return (
+            <StepEventServices
+              date={ymd(bookingData.date)}
+              guests={bookingData.guests}
+              hours={bookingData.durationHours}
+              initial={bookingData.vendorSelections}
+              onNext={handleNext}
+            />
+          );
         case "request":
           return <StepVenueRequestSummary venue={partner} data={bookingData} />;
       }
@@ -313,6 +330,9 @@ export const PrivateBookingWizard = () => {
             initialDishPortions={bookingData.dishPortions as Record<string, "" | "individual" | "half_tray" | "full_tray">}
             initialCateringNotes={bookingData.cateringNotes}
             guestCount={bookingData.guests}
+            eventDate={ymd(bookingData.date)}
+            eventHours={bookingData.durationHours}
+            initialVendorSelections={bookingData.vendorSelections}
           />
         );
       case "checkout":
