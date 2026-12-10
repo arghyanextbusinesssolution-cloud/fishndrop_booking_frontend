@@ -106,7 +106,7 @@ const PRICING_POINTS = [
 ];
 
 const Row = ({ label, value, strong }: { label: string; value: string; strong?: boolean }) => (
-  <div className={`flex items-center justify-between gap-4 py-2.5 ${strong ? "text-white font-semibold" : "text-white/75"}`}>
+  <div className={`flex items-center justify-between gap-4 py-2.5 ${strong ? "text-white font-semibold" : "text-white/90"}`}>
     <span className="text-sm">{label}</span>
     <span className={strong ? "font-headline text-lg text-[#E8CB8A] tabular-nums" : "text-sm tabular-nums"}>{value}</span>
   </div>
@@ -152,18 +152,18 @@ const PricingExample = () => {
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl bg-[#071912] border border-white/10 p-4">
           <p className="font-label text-[10px] uppercase tracking-[0.2em] text-[#C8A96A] font-bold">Promoter pays fees</p>
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-white/90">
             Buyer pays {usd(50)}. You receive about <span className="text-[#E8CB8A] font-semibold">{usd(promoter.promoterGets)}</span>.
           </p>
         </div>
         <div className="rounded-xl bg-[#071912] border border-white/10 p-4">
           <p className="font-label text-[10px] uppercase tracking-[0.2em] text-[#C8A96A] font-bold">Buyer pays fees</p>
-          <p className="mt-2 text-sm text-white/75">
+          <p className="mt-2 text-sm text-white/90">
             Buyer pays about {usd(buyer.buyerPays)}. You receive the full <span className="text-[#E8CB8A] font-semibold">{usd(50)}</span>.
           </p>
         </div>
       </div>
-      <p className="mt-4 text-xs text-white/45 leading-relaxed">
+      <p className="mt-4 text-xs text-white/80 leading-relaxed">
         When buyers pay the fees, Stripe processing applies to the full amount charged, so their total is slightly more than {usd(50 + promoter.fees)}.
         The final ticket price and all fees are shown before checkout.
       </p>
@@ -189,11 +189,11 @@ const FeeCalculator = () => {
 
       <div className="mt-5 grid grid-cols-2 gap-4">
         <label className="block">
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-white/60 font-bold">Ticket price ($)</span>
+          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-white/85 font-bold">Ticket price ($)</span>
           <input type="number" inputMode="decimal" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
         </label>
         <label className="block">
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-white/60 font-bold">Tickets sold</span>
+          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-white/85 font-bold">Tickets sold</span>
           <input type="number" inputMode="numeric" min={0} step={1} value={qty} onChange={(e) => setQty(e.target.value)} className={inputCls} />
         </label>
       </div>
@@ -209,7 +209,7 @@ const FeeCalculator = () => {
         <Row label="Estimated Stripe fees" value={usd(t.stripe * q)} />
         <Row label="Estimated payout to you" value={usd(t.promoterGets * q)} strong />
       </div>
-      <p className="mt-4 text-xs text-white/45 leading-relaxed">
+      <p className="mt-4 text-xs text-white/80 leading-relaxed">
         {payer === "buyer" ? "Fees are added at checkout so you keep your full ticket price." : "Fees are deducted from your ticket sales proceeds."}{" "}
         Estimates only, based on one ticket per order; actual Stripe fees can vary.
       </p>
@@ -272,7 +272,7 @@ export default function CreateEventLandingClient() {
                   <Icon className="w-10 h-10 text-[#E8CB8A]" strokeWidth={1.3} />
                 </div>
                 <h3 className="font-headline text-xl md:text-2xl text-white mb-2">{title}</h3>
-                <p className="text-sm text-white/70 max-w-xs mx-auto">{text}</p>
+                <p className="text-[15px] md:text-sm font-medium leading-relaxed text-white/90 max-w-xs mx-auto">{text}</p>
               </div>
               {i < STEPS.length - 1 && <ChevronRight className="hidden lg:block w-7 h-7 text-[#C8A96A]/70 mt-6" />}
             </div>
@@ -292,8 +292,8 @@ export default function CreateEventLandingClient() {
             <p className="mt-8 font-headline text-4xl md:text-6xl text-[#E8CB8A]">
               Just 5% <span className="text-white text-2xl md:text-4xl">per paid ticket</span>
             </p>
-            <p className="mt-2 font-label text-xs md:text-sm uppercase tracking-[0.25em] text-white/70 font-bold">+ Payment processing</p>
-            <p className="mt-6 text-white/70 md:text-lg max-w-2xl mx-auto">
+            <p className="mt-2 font-label text-xs md:text-sm uppercase tracking-[0.25em] text-white/90 font-bold">+ Payment processing</p>
+            <p className="mt-6 text-white/90 md:text-lg max-w-2xl mx-auto">
               Create events, sell tickets, manage attendees, and get paid through Tropica.
             </p>
           </div>
@@ -338,7 +338,7 @@ export default function CreateEventLandingClient() {
           <h2 className="font-headline text-3xl md:text-5xl text-white">
             Choose Your <span className="italic text-[#E8CB8A]">Venue</span>
           </h2>
-          <p className="mt-4 text-white/70 md:text-lg max-w-2xl mx-auto">
+          <p className="mt-4 text-white/90 md:text-lg max-w-2xl mx-auto">
             Sell tickets for events at Tropica, one of our affiliated venues, or your own location.
           </p>
         </div>
@@ -350,7 +350,7 @@ export default function CreateEventLandingClient() {
               <div className="absolute bottom-0 inset-x-0 p-6 text-center">
                 <h3 className="font-headline italic text-2xl md:text-3xl text-white">{v.title}</h3>
                 <div className="w-10 h-0.5 bg-[#C8A96A] mx-auto my-3" />
-                <p className="text-sm text-white/75">{v.text}</p>
+                <p className="text-sm text-white/90">{v.text}</p>
               </div>
             </div>
           ))}
@@ -370,7 +370,7 @@ export default function CreateEventLandingClient() {
                   <span className="font-headline text-base md:text-lg text-white">{q}</span>
                   <ChevronDown className="w-5 h-5 shrink-0 text-[#C8A96A] transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="px-5 pb-5 md:px-6 text-sm md:text-base text-white/70 leading-relaxed">{a}</p>
+                <p className="px-5 pb-5 md:px-6 text-sm md:text-base text-white/90 leading-relaxed">{a}</p>
               </details>
             ))}
           </div>
@@ -382,7 +382,7 @@ export default function CreateEventLandingClient() {
         <h2 className="font-headline text-3xl md:text-5xl text-white">
           Ready to <span className="italic text-[#E8CB8A]">Sell Tickets?</span>
         </h2>
-        <p className="mt-4 mb-8 text-white/70 md:text-lg">Create your event in minutes and share your ticket link anywhere.</p>
+        <p className="mt-4 mb-8 text-white/90 md:text-lg">Create your event in minutes and share your ticket link anywhere.</p>
         <div className="flex justify-center">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
             <NavSpinnerLink href={links.create} className={GOLD_BTN}>
@@ -393,7 +393,7 @@ export default function CreateEventLandingClient() {
             </NavSpinnerLink>
           </div>
         </div>
-        <p className="mt-8 text-xs text-white/50">
+        <p className="mt-8 text-xs text-white/80">
           For promoters, businesses, independent organizers and private hosts. Questions?{" "}
           <a href="mailto:events@tropica.nyc" className="text-[#E0C68E] hover:underline">
             events@tropica.nyc
