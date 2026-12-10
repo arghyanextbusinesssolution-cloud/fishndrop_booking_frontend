@@ -1087,9 +1087,15 @@ export function StepAddonCardsHub({
             onClick={handleProceedToCheckout}
             className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[#C8A96A] text-[#0d1612] hover:bg-[#d8b97a] font-label uppercase tracking-widest text-xs font-bold transition-all shadow-[0_0_25px_rgba(200,169,106,0.35)] hover:shadow-[0_0_35px_rgba(200,169,106,0.55)] flex items-center justify-center gap-2 cursor-pointer"
           >
-            {totalAddonsPrice > 0 || hasCatering ? (
+            {totalAddonsPrice > 0 ? (
               <>
                 Proceed to Checkout (+${totalAddonsPrice}) <ArrowRight className="w-4 h-4" />
+              </>
+            ) : hasCatering || Object.keys(vendorSelections).length ? (
+              // Vendors (and catering) are confirmed/quoted after checkout, so nothing is added to today's total
+              <>
+                Continue with {[hasCatering, ...Object.keys(vendorSelections)].filter(Boolean).length} add-on
+                {[hasCatering, ...Object.keys(vendorSelections)].filter(Boolean).length === 1 ? "" : "s"} <ArrowRight className="w-4 h-4" />
               </>
             ) : (
               <>

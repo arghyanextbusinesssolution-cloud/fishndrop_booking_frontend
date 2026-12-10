@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, Check, Columns3, Loader2, MapPin, Star, X } from "lucide-react";
 import api from "@/lib/axios";
 import { cn } from "@/lib/utils";
@@ -107,6 +108,11 @@ export function VendorPickerModal({
   }, [vendors, sort, filter]);
 
   const choose = (v: PublicVendor, o: PriceOption) => {
+    // Tapping the package that's already selected unselects it (the popup stays open to pick something else)
+    if (selected?.vendorId === v._id && selected.optionKey === o.key) {
+      onSelect(null);
+      return;
+    }
     onSelect({
       vendorId: v._id,
       vendorName: v.businessName,
@@ -123,10 +129,12 @@ export function VendorPickerModal({
 
   const compared = (vendors || []).filter((v) => compare.includes(v._id));
 
-  return (
-    <div className="fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" onClick={onClose}>
+  // Rendered into <body>: inside the booking step (its own stacking layer) the site menu covered it and the page clipped it
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" onClick={onClose}>
       <div
-        className="w-full sm:max-w-3xl max-h-[92vh] flex flex-col bg-[#0d1612] border border-[#C8A96A]/25 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl"
+        className="w-full sm:max-w-3xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col bg-[#0d1612] border border-[#C8A96A]/25 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -147,12 +155,14 @@ export function VendorPickerModal({
               {event.guests} guests · prices for your event
             </p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70">
-            <X className="w-4 h-4" />
-          </button>
+          {!open && (
+            <button type="button" aria-label="Close" onClick={onClose} className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70">
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 pb-8 space-y-4">
           {open ? (
             <VendorQuickProfile v={open} selectedKey={selected?.vendorId === open._id ? selected.optionKey : undefined} onChoose={(o) => choose(open, o)} />
           ) : showCompare ? (
@@ -262,15 +272,23 @@ export function VendorPickerModal({
                           type="button"
                           onClick={() => choose(v, o)}
                           className={cn(
-                            "rounded-xl border px-3 py-2 text-left text-xs transition-colors",
-                            isSel && selected?.optionKey === o.key ? "border-[#C8A96A] bg-[#C8A96A] text-[#0d1612]" : "border-white/15 text-white/80 hover:border-[#C8A96A]/60"
+                            "rounded-xl border-2 px-3 py-2 text-left text-xs transition-colors",
+                            isSel && selected?.optionKey === o.key
+                              ? "border-[#C8A96A] bg-[#C8A96A] text-[#0d1612]"
+                              : "border-[#C8A96A]/50 bg-[#C8A96A]/10 text-white hover:border-[#C8A96A] hover:bg-[#C8A96A]/20"
                           )}
                         >
                           <span className="font-semibold block">{o.name}</span>
-                          <span className="opacity-70">{o.needsQuote ? "Request a quote" : `${money(o.customerPrice)} · ${o.basis}`}</span>
+                          <span className={cn("font-semibold", isSel && selected?.optionKey === o.key ? "text-[#0d1612]/80" : "text-[#E3C281]")}>
+                            {o.needsQuote ? "Request a quote" : `${money(o.customerPrice)} · ${o.basis}`}
+                          </span>
                         </button>
                       ))}
-                      <button type="button" onClick={() => setOpen(v)} className="text-xs text-[#C8A96A] underline ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => setOpen(v)}
+                        className="ml-auto rounded-full border border-[#C8A96A]/60 bg-[#C8A96A]/10 px-4 py-2 text-xs font-bold text-[#E3C281] hover:bg-[#C8A96A] hover:text-[#0d1612] transition-colors"
+                      >
                         View profile
                       </button>
                       <label className="flex items-center gap-1 text-[11px] text-white/50">
@@ -316,7 +334,8 @@ export function VendorPickerModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -358,30 +377,53 @@ export function VendorQuickProfile({ v, selectedKey, onChoose }: { v: PublicVend
       )}
       {onChoose && (
         <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.15em] font-bold text-[#C8A96A]/70">Packages for your event</p>
-          {!v.options.length && <p className="text-sm text-white/50">No package fits this party size.</p>}
-          {v.options.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              onClick={() => onChoose(o)}
-              className={cn(
-                "w-full text-left rounded-xl border p-3 flex items-start justify-between gap-3",
-                selectedKey === o.key ? "border-[#C8A96A] bg-[#C8A96A]/10" : "border-white/10 hover:border-[#C8A96A]/50"
-              )}
-            >
-              <span>
-                <span className="text-white font-semibold text-sm block">{o.name}</span>
-                {o.description && <span className="text-xs text-white/50 block">{o.description}</span>}
-                <span className="text-[11px] text-white/40">{o.basis}</span>
-              </span>
-              <span className="font-headline text-lg text-[#E3C281] whitespace-nowrap">{o.needsQuote ? "Quote" : money(o.customerPrice)}</span>
-            </button>
-          ))}
+          <p className="text-xs uppercase tracking-[0.15em] font-bold text-[#E3C281]">Packages for your event</p>
+          {!v.options.length && <p className="text-sm text-white/60">No package fits this party size.</p>}
+          {v.options.map((o) => {
+            const isSel = selectedKey === o.key;
+            return (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => onChoose(o)}
+                className={cn(
+                  "w-full text-left rounded-2xl border-2 p-4 transition-colors",
+                  isSel
+                    ? "border-[#C8A96A] bg-[#C8A96A]/20"
+                    : "border-[#C8A96A]/50 bg-gradient-to-br from-[#C8A96A]/15 to-[#C8A96A]/5 hover:border-[#C8A96A]"
+                )}
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="text-white font-bold text-base block">{o.name}</span>
+                    {o.description && <span className="text-sm text-white/80 block mt-0.5">{o.description}</span>}
+                    <span className="inline-block mt-2 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white/85">{o.basis}</span>
+                  </span>
+                  <span className="font-headline text-2xl text-[#E3C281] whitespace-nowrap">{o.needsQuote ? "Quote" : money(o.customerPrice)}</span>
+                </span>
+                <span
+                  className={cn(
+                    "mt-3 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold uppercase tracking-widest",
+                    isSel ? "bg-white/10 text-[#E3C281] border border-[#C8A96A]" : "bg-[#C8A96A] text-[#0d1612]"
+                  )}
+                >
+                  {isSel ? (
+                    <>
+                      <Check className="w-4 h-4" /> Selected
+                    </>
+                  ) : o.needsQuote ? (
+                    "Request a quote"
+                  ) : (
+                    `Select this package · ${money(o.customerPrice)}`
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
       {img && (
-        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4" onClick={() => setImg(null)}>
+        <div className="fixed inset-0 z-[210] bg-black/90 flex items-center justify-center p-4" onClick={() => setImg(null)}>
           <img src={img} alt="" className="max-h-full max-w-full rounded-xl" />
         </div>
       )}
