@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { CalendarPlus, Link2, Users, Ticket, QrCode, BarChart3, CreditCard, ChevronRight, Check } from "lucide-react";
+import { CalendarPlus, Users, Ticket, QrCode, BarChart3, CreditCard, ChevronRight, ChevronDown, Check, Wallet, CalendarCheck } from "lucide-react";
 import { NavBar } from "@/components/shared/NavBar";
 import { Footer } from "@/components/shared/Footer";
 import { NavSpinnerLink } from "@/components/shared/NavSpinnerLink";
@@ -25,20 +25,49 @@ const useOrganizerLinks = () => {
 const VENUES = [
   { title: "Tropica", text: "Our garden venue in Brooklyn — date check built in.", img: "/home/tropica-garden-tables.jpg" },
   { title: "Affiliated Venues", text: "Partner spaces across the city.", img: "/home/tropica-lounge-aisle.jpg" },
-  { title: "Your Own Venue", text: "Any address — you bring the place, we run the tickets.", img: "/home/tropica-neon-window.jpg" }
+  { title: "Your Own Location", text: "Any address — you bring the place, we run the tickets.", img: "/home/tropica-neon-window.jpg" }
 ];
 
 const FEATURES = [
-  { icon: Ticket, title: "Paid Tickets & Free RSVPs" },
-  { icon: QrCode, title: "Secure QR Tickets" },
-  { icon: BarChart3, title: "Sales & Attendee Dashboard" },
+  { icon: Ticket, title: "Paid Tickets" },
+  { icon: CalendarCheck, title: "Free RSVPs" },
+  { icon: QrCode, title: "Secure QR Codes" },
+  { icon: BarChart3, title: "Organizer Dashboard" },
   { icon: CreditCard, title: "Stripe Payouts" }
 ];
 
 const STEPS = [
-  { icon: CalendarPlus, title: "Create Your Event", text: "Add your event details, choose your venue, and set ticket or RSVP options." },
-  { icon: Link2, title: "Share Your Link", text: "Get a custom event link to promote and sell tickets." },
-  { icon: Users, title: "Welcome Your Guests", text: "Check in with secure QR tickets and manage your attendees with ease." }
+  { icon: CalendarPlus, title: "Create Your Event", text: "Add your details, pick any venue, and set ticket prices or free RSVPs." },
+  { icon: Ticket, title: "Sell Tickets", text: "Share your event link on Instagram and anywhere else to sell tickets." },
+  { icon: Users, title: "Manage Attendees", text: "Track sales, see your guest list, and check guests in with QR codes." },
+  { icon: Wallet, title: "Receive Payouts", text: "Ticket sales are paid out to your connected Stripe account." }
+];
+
+const FAQS = [
+  {
+    q: "Do I have to host my event at Tropica?",
+    a: "No. You can sell tickets for an event at your own location, at one of our affiliated venues, or at Tropica — any address works. You don't need to book our venue to use Tropica ticketing."
+  },
+  {
+    q: "How much does it cost?",
+    a: "Tropica charges a 5% platform fee per paid ticket, plus Stripe payment processing fees. There is no upfront Tropica fee to publish an event."
+  },
+  {
+    q: "Who pays the fees — me or my ticket buyers?",
+    a: "You choose. Pass the fees to ticket buyers so you keep your full ticket price, or absorb them yourself and they're deducted from your ticket sales."
+  },
+  {
+    q: "Are free RSVP events charged?",
+    a: "Tropica's 5% platform fee applies to paid ticket sales."
+  },
+  {
+    q: "When do I get paid?",
+    a: "Payouts go to your connected Stripe account, following Stripe's payout schedule and account requirements."
+  },
+  {
+    q: "What about refunds or a canceled event?",
+    a: "Email our team at events@tropica.nyc and we'll help you handle refunds and cancellations for your event."
+  }
 ];
 
 const GOLD_BTN =
@@ -196,23 +225,26 @@ export default function CreateEventLandingClient() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative min-h-[85vh] flex items-center pt-28 pb-16 md:pt-32">
+      <section className="relative min-h-[75vh] md:min-h-[85vh] flex items-center pt-24 pb-12 md:pt-32 md:pb-16">
         <Image src="/home/tropica-venue.jpg" alt="Tropica garden venue" fill priority className="object-cover" sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#071912]/95 via-[#071912]/75 to-[#071912]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071912]/95 via-[#071912]/80 to-[#071912]/40" />
         <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-12">
           <div className="max-w-2xl">
             <span className="font-label text-[10px] md:text-xs uppercase tracking-[0.3em] text-[#C8A96A] font-bold">
-              Events &amp; Ticketing by Tropica
+              Ticketing Platform by Tropica
             </span>
             <h1 className="mt-4 font-headline text-4xl sm:text-5xl md:text-7xl text-white leading-[1.05]">
-              Your Event. Your Venue.
+              Create Events.
               <br />
-              <span className="italic text-[#E8CB8A]">Your Audience.</span>
+              Sell Tickets.
+              <br />
+              <span className="italic text-[#E8CB8A]">Get Paid.</span>
             </h1>
-            <div className="w-24 h-0.5 bg-[#C8A96A] my-6 md:my-8" />
-            <p className="text-white/85 text-base md:text-xl leading-relaxed mb-8 md:mb-10">
-              Create, manage, and sell tickets to your events — all in one place with Tropica.
+            <div className="w-24 h-0.5 bg-[#C8A96A] my-5 md:my-8" />
+            <p className="text-white/90 text-base md:text-xl leading-relaxed mb-3">
+              Sell tickets to your event at any location — your own space, an affiliated venue, or Tropica.
             </p>
+            <p className="text-[#E8CB8A] text-sm md:text-base font-semibold mb-7 md:mb-10">No venue booking required.</p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
               <NavSpinnerLink href={links.create} className={GOLD_BTN}>
                 Create Your Event
@@ -225,50 +257,13 @@ export default function CreateEventLandingClient() {
         </div>
       </section>
 
-      {/* Host your event, your way */}
-      <section className="py-16 md:py-24 px-5 sm:px-8 md:px-12 max-w-7xl mx-auto">
-        <div className="text-center mb-10 md:mb-14">
-          <h2 className="font-headline text-3xl md:text-5xl text-white">
-            Host Your Event, <span className="italic text-[#E8CB8A]">Your Way</span>
-          </h2>
-          <p className="mt-4 text-white/70 md:text-lg max-w-2xl mx-auto">
-            Create and sell tickets for events at Tropica, one of our affiliated venues, or your own location.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
-          {VENUES.map((v) => (
-            <div key={v.title} className="group relative h-64 md:h-72 rounded-2xl overflow-hidden border border-[#C8A96A]/20">
-              <Image src={v.img} alt={v.title} fill className="object-cover group-hover:scale-105 transition-transform duration-700" sizes="(min-width: 768px) 33vw, 100vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071912] via-[#071912]/40 to-transparent" />
-              <div className="absolute bottom-0 inset-x-0 p-6 text-center">
-                <h3 className="font-headline italic text-2xl md:text-3xl text-white">{v.title}</h3>
-                <div className="w-10 h-0.5 bg-[#C8A96A] mx-auto my-3" />
-                <p className="text-sm text-white/75">{v.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Feature strip */}
-      <section className="border-y border-[#C8A96A]/20 bg-[#0b2219]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 py-10 grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-          {FEATURES.map(({ icon: Icon, title }) => (
-            <div key={title} className="flex items-center gap-4">
-              <Icon className="w-9 h-9 shrink-0 text-[#C8A96A]" strokeWidth={1.4} />
-              <span className="font-headline text-base md:text-lg text-white leading-snug">{title}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="py-16 md:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto">
-        <div className="text-center mb-12">
+      {/* 2. How it works */}
+      <section className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-7xl mx-auto">
+        <div className="text-center mb-10 md:mb-12">
           <h2 className="font-headline text-3xl md:text-5xl text-white">How It Works</h2>
           <div className="w-20 h-0.5 bg-[#C8A96A] mx-auto mt-5" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-10 md:gap-4 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-10 sm:gap-8 lg:gap-4 items-start">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <div key={title} className="contents">
               <div className="text-center">
@@ -279,17 +274,17 @@ export default function CreateEventLandingClient() {
                 <h3 className="font-headline text-xl md:text-2xl text-white mb-2">{title}</h3>
                 <p className="text-sm text-white/70 max-w-xs mx-auto">{text}</p>
               </div>
-              {i < STEPS.length - 1 && <ChevronRight className="hidden md:block w-7 h-7 text-[#C8A96A]/70 mt-6" />}
+              {i < STEPS.length - 1 && <ChevronRight className="hidden lg:block w-7 h-7 text-[#C8A96A]/70 mt-6" />}
             </div>
           ))}
         </div>
       </section>
 
-      {/* Pricing */}
+      {/* 3. Pricing & ticketing fees */}
       <section id="ticket-pricing" className="scroll-mt-24 border-t border-[#C8A96A]/20 bg-[#0a1f17]">
-        <div className="py-16 md:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto">
+        <div className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <span className="font-label text-[10px] md:text-xs uppercase tracking-[0.3em] text-[#C8A96A] font-bold">Pricing</span>
+            <span className="font-label text-[10px] md:text-xs uppercase tracking-[0.3em] text-[#C8A96A] font-bold">Pricing &amp; Ticketing Fees</span>
             <h2 className="mt-3 font-headline text-3xl md:text-5xl text-white">
               Simple, Transparent <span className="italic text-[#E8CB8A]">Ticket Pricing</span>
             </h2>
@@ -319,23 +314,91 @@ export default function CreateEventLandingClient() {
             <FeeCalculator />
           </div>
 
-          <div className="mt-12 flex justify-center">
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
-              <NavSpinnerLink href={links.create} className={GOLD_BTN}>
-                Start Selling Tickets
-              </NavSpinnerLink>
-              <NavSpinnerLink href={links.login} className={OUTLINE_BTN}>
-                Organizer Login
-              </NavSpinnerLink>
-            </div>
+        </div>
+      </section>
+
+      {/* 4. Platform features */}
+      <section className="border-y border-[#C8A96A]/20 bg-[#0b2219]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 py-12 md:py-16">
+          <h2 className="text-center font-headline text-3xl md:text-4xl text-white mb-8 md:mb-10">Platform Features</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 md:gap-8">
+            {FEATURES.map(({ icon: Icon, title }) => (
+              <div key={title} className="flex flex-col items-center text-center gap-3">
+                <Icon className="w-9 h-9 shrink-0 text-[#C8A96A]" strokeWidth={1.4} />
+                <span className="font-headline text-base md:text-lg text-white leading-snug">{title}</span>
+              </div>
+            ))}
           </div>
-          <p className="mt-8 text-center text-xs text-white/50">
-            For promoters, businesses, independent organizers and private hosts. Questions?{" "}
-            <a href="mailto:events@tropica.nyc" className="text-[#E0C68E] hover:underline">
-              events@tropica.nyc
-            </a>
+        </div>
+      </section>
+
+      {/* 5. Choose your venue */}
+      <section className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-7xl mx-auto">
+        <div className="text-center mb-10 md:mb-14">
+          <h2 className="font-headline text-3xl md:text-5xl text-white">
+            Choose Your <span className="italic text-[#E8CB8A]">Venue</span>
+          </h2>
+          <p className="mt-4 text-white/70 md:text-lg max-w-2xl mx-auto">
+            Sell tickets for events at Tropica, one of our affiliated venues, or your own location.
           </p>
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+          {VENUES.map((v) => (
+            <div key={v.title} className="group relative h-56 md:h-72 rounded-2xl overflow-hidden border border-[#C8A96A]/20">
+              <Image src={v.img} alt={v.title} fill className="object-cover group-hover:scale-105 transition-transform duration-700" sizes="(min-width: 768px) 33vw, 100vw" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071912] via-[#071912]/40 to-transparent" />
+              <div className="absolute bottom-0 inset-x-0 p-6 text-center">
+                <h3 className="font-headline italic text-2xl md:text-3xl text-white">{v.title}</h3>
+                <div className="w-10 h-0.5 bg-[#C8A96A] mx-auto my-3" />
+                <p className="text-sm text-white/75">{v.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. FAQ */}
+      <section className="border-t border-[#C8A96A]/20 bg-[#0a1f17]">
+        <div className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-3xl mx-auto">
+          <h2 className="text-center font-headline text-3xl md:text-5xl text-white mb-10">
+            Frequently Asked <span className="italic text-[#E8CB8A]">Questions</span>
+          </h2>
+          <div className="space-y-3">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="group rounded-2xl border border-[#C8A96A]/20 bg-[#0b2219] open:border-[#C8A96A]/45">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 [&::-webkit-details-marker]:hidden">
+                  <span className="font-headline text-base md:text-lg text-white">{q}</span>
+                  <ChevronDown className="w-5 h-5 shrink-0 text-[#C8A96A] transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-5 md:px-6 text-sm md:text-base text-white/70 leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Final call to action */}
+      <section className="py-14 md:py-20 px-5 sm:px-8 md:px-12 max-w-4xl mx-auto text-center">
+        <h2 className="font-headline text-3xl md:text-5xl text-white">
+          Ready to <span className="italic text-[#E8CB8A]">Sell Tickets?</span>
+        </h2>
+        <p className="mt-4 mb-8 text-white/70 md:text-lg">Create your event in minutes and share your ticket link anywhere.</p>
+        <div className="flex justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+            <NavSpinnerLink href={links.create} className={GOLD_BTN}>
+              Create Your Event
+            </NavSpinnerLink>
+            <NavSpinnerLink href={links.login} className={OUTLINE_BTN}>
+              Organizer Login
+            </NavSpinnerLink>
+          </div>
+        </div>
+        <p className="mt-8 text-xs text-white/50">
+          For promoters, businesses, independent organizers and private hosts. Questions?{" "}
+          <a href="mailto:events@tropica.nyc" className="text-[#E0C68E] hover:underline">
+            events@tropica.nyc
+          </a>
+        </p>
       </section>
 
       <Footer showCta={false} />
