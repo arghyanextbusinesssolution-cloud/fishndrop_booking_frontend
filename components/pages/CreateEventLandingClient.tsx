@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { CalendarPlus, Users, Ticket, QrCode, BarChart3, CreditCard, ChevronRight, ChevronDown, Check, Wallet, CalendarCheck } from "lucide-react";
+import { CalendarPlus, Users, Ticket, QrCode, BarChart3, CreditCard, ChevronRight, ChevronDown, Check, X, Wallet, CalendarCheck } from "lucide-react";
 import { NavBar } from "@/components/shared/NavBar";
 import { Footer } from "@/components/shared/Footer";
 import { NavSpinnerLink } from "@/components/shared/NavSpinnerLink";
@@ -25,12 +25,6 @@ const useOrganizerLinks = () => {
     : { create: "/promoter/register?tab=signup", login: "/promoter/register?tab=login" };
 };
 
-const VENUES = [
-  { title: "Tropica", text: "Our garden venue in Brooklyn — date check built in.", img: "/home/tropica-garden-tables.jpg" },
-  { title: "Affiliated Venues", text: "Partner spaces across the city.", img: "/home/tropica-lounge-aisle.jpg" },
-  { title: "Your Own Location", text: "Any address — you bring the place, we run the tickets.", img: "/home/tropica-neon-window.jpg" }
-];
-
 const FEATURES = [
   { icon: Ticket, title: "Paid Tickets" },
   { icon: CalendarCheck, title: "Free RSVPs" },
@@ -47,16 +41,16 @@ const STEPS = [
 ];
 
 /* ---------- Tropica vs. Eventbrite vs. POSH ----------
- * true = available now (green check). Strings are shown as neutral text — never red X marks.
+ * true = green check, false = red X, strings are shown as plain text.
  * Only mark a Tropica feature true once it actually works; use "Coming soon" / "Planned" until then.
  * Competitor wording is deliberately neutral; re-check it against their official sites before changing it. */
-type CompareCell = true | string;
+type CompareCell = boolean | string;
 const COMPETITORS = ["Eventbrite", "POSH"] as const;
 const COMPARISON: { feature: string; tropica: CompareCell; others: [CompareCell, CompareCell] }[] = [
   // Tropica advantages first…
-  { feature: "Access to a physical event venue", tropica: true, others: ["Not a core service", "Not a core service"] },
-  { feature: "Access to partner venues", tropica: true, others: ["Not a core service", "Not a core service"] },
-  { feature: "DJs, chefs, and photographers marketplace", tropica: true, others: ["Not a core service", "Not a core service"] },
+  { feature: "Access to a physical event venue", tropica: true, others: [false, false] },
+  { feature: "Access to partner venues", tropica: true, others: [false, false] },
+  { feature: "DJs, chefs, and photographers marketplace", tropica: true, others: [false, false] },
   { feature: "Personalized local promoter support", tropica: true, others: ["Platform support", "Promoter support"] },
   { feature: "NYC-focused venue and event ecosystem", tropica: true, others: ["Broader marketplace", "Broader marketplace"] },
   // …then the features every platform has
@@ -79,6 +73,10 @@ const CompareValue = ({ value, highlight }: { value: CompareCell; highlight?: bo
   value === true ? (
     <span className="inline-flex w-7 h-7 rounded-full bg-[#1F6B4A] items-center justify-center" aria-label="Included">
       <Check className="w-4 h-4 text-white" strokeWidth={3} />
+    </span>
+  ) : value === false ? (
+    <span className="inline-flex w-7 h-7 rounded-full bg-[#C0392B] items-center justify-center" aria-label="Not included">
+      <X className="w-4 h-4 text-white" strokeWidth={3} />
     </span>
   ) : (
     <span
@@ -475,34 +473,6 @@ export default function CreateEventLandingClient() {
               <div key={title} className="flex flex-col items-center text-center gap-3">
                 <Icon className="w-9 h-9 shrink-0 text-[#C5A46D]" strokeWidth={1.4} />
                 <span className="font-headline text-base md:text-lg text-[#F7F1E6] leading-snug">{title}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Choose your venue — warm cream */}
-      <section className={`bg-[#F7F1E6]`}>
-        <div className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-7xl mx-auto">
-          <div className="text-center mb-10 md:mb-14">
-            <h2 className="font-headline text-3xl md:text-5xl text-[#0F2D24]">
-              Choose Your <span className="italic">Venue</span>
-            </h2>
-            <div className={GOLD_RULE} />
-            <p className="mt-5 text-[#3A4740] md:text-lg max-w-2xl mx-auto">
-              Sell tickets for events at Tropica, one of our affiliated venues, or your own location.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
-            {VENUES.map((v) => (
-              <div key={v.title} className="group relative h-56 md:h-72 rounded-2xl overflow-hidden border border-[#C5A46D]/40 shadow-md">
-                <Image src={v.img} alt={v.title} fill className="object-cover group-hover:scale-105 transition-transform duration-700" sizes="(min-width: 768px) 33vw, 100vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A2019] via-[#0A2019]/45 to-transparent" />
-                <div className="absolute bottom-0 inset-x-0 p-6 text-center">
-                  <h3 className="font-headline italic text-2xl md:text-3xl text-white">{v.title}</h3>
-                  <div className="w-10 h-0.5 bg-[#C5A46D] mx-auto my-3" />
-                  <p className="text-sm text-white/95">{v.text}</p>
-                </div>
               </div>
             ))}
           </div>

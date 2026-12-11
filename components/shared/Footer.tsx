@@ -79,7 +79,7 @@ export const Footer = ({ showCta = true }: { showCta?: boolean }) => {
 
         <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[#C8A96A]/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="font-label text-[10px] uppercase tracking-[0.2em] text-[#C8A96A]/40 font-bold text-center md:text-left order-2 md:order-1">
-            © 2026 TASTE OF THE CITY GOURMET LLC DBA TROPICA. All rights reserved.
+            © {new Date().getFullYear()} Tropica. All rights reserved.
           </p>
           <div className="flex gap-6 order-1 md:order-2">
             <Link href="/privacy" className="font-label text-[10px] uppercase tracking-[0.2em] text-[#C8A96A]/40 font-bold hover:text-[#C8A96A] transition-colors">Privacy Policy</Link>
