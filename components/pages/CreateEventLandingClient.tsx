@@ -53,15 +53,17 @@ const STEPS = [
 type CompareCell = true | string;
 const COMPETITORS = ["Eventbrite", "POSH"] as const;
 const COMPARISON: { feature: string; tropica: CompareCell; others: [CompareCell, CompareCell] }[] = [
+  // Tropica advantages first…
+  { feature: "Access to a physical event venue", tropica: true, others: ["Not a core service", "Not a core service"] },
+  { feature: "Access to partner venues", tropica: true, others: ["Not a core service", "Not a core service"] },
+  { feature: "DJs, chefs, and photographers marketplace", tropica: true, others: ["Not a core service", "Not a core service"] },
+  { feature: "Personalized local promoter support", tropica: true, others: ["Platform support", "Promoter support"] },
+  { feature: "NYC-focused venue and event ecosystem", tropica: true, others: ["Broader marketplace", "Broader marketplace"] },
+  // …then the features every platform has
   { feature: "Online ticket sales", tropica: true, others: [true, true] },
   { feature: "Free event RSVPs", tropica: true, others: [true, true] },
   { feature: "QR-code ticketing", tropica: true, others: [true, true] },
-  { feature: "Event management", tropica: true, others: [true, true] },
-  { feature: "Access to a physical event venue", tropica: true, others: ["Not a core service", "Not a core service"] },
-  { feature: "Access to partner venues", tropica: "Coming soon", others: ["Not a core service", "Not a core service"] },
-  { feature: "DJs, chefs, and photographers marketplace", tropica: "Coming soon", others: ["Not a core service", "Not a core service"] },
-  { feature: "Personalized local promoter support", tropica: "Planned", others: ["Platform support", "Promoter support"] },
-  { feature: "NYC-focused venue and event ecosystem", tropica: true, others: ["Broader marketplace", "Broader marketplace"] }
+  { feature: "Event management", tropica: true, others: [true, true] }
 ];
 
 const SELLING_POINTS = [
