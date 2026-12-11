@@ -162,7 +162,7 @@ export default function VendorJoinPage() {
           <Check className="w-8 h-8 text-[#F1D9A0]" />
         </div>
         <h2 className="font-headline text-2xl sm:text-3xl font-bold text-white">Application received!</h2>
-        <p className="text-sm text-white/60 max-w-md mx-auto">
+        <p className="text-sm text-white/85 max-w-md mx-auto">
           Thanks {account.contactName.split(" ")[0]}. Our team will review your profile and <strong className="text-white">call you at {account.phone}</strong>.
           Once we activate you, your profile goes live and customers can book you.
         </p>
@@ -181,7 +181,7 @@ export default function VendorJoinPage() {
           <span className="text-[#E0C68E]">
             Step {step + 1} of {STEPS.length}
           </span>
-          <span className="text-white/60">{STEPS[step]}</span>
+          <span className="text-white/85">{STEPS[step]}</span>
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}>
           {STEPS.map((s, i) => (
@@ -226,7 +226,7 @@ export default function VendorJoinPage() {
                     <CategoryIcon icon={c.icon} className="w-5 h-5 text-[#E0C68E]" />
                   </span>
                   <p className="mt-2.5 sm:mt-3 font-headline text-base sm:text-xl leading-tight text-white">{c.name}</p>
-                  {c.tagline && <p className="text-[11px] sm:text-xs leading-snug text-white/50 mt-1">{c.tagline}</p>}
+                  {c.tagline && <p className="text-[11px] sm:text-xs leading-snug text-white/85 mt-1">{c.tagline}</p>}
                 </button>
               ))}
             </div>
@@ -323,7 +323,7 @@ export default function VendorJoinPage() {
               </label>
               <div>
                 <p className="text-sm font-semibold text-white">Profile photo *</p>
-                <p className="text-xs text-white/50">A clear photo of you or your logo. This shows on your card in the booking popup.</p>
+                <p className="text-xs text-white/85">A clear photo of you or your logo. This shows on your card in the booking popup.</p>
               </div>
             </div>
             <div>
@@ -381,7 +381,7 @@ export default function VendorJoinPage() {
                   );
                 })}
               </div>
-              <p className="text-xs text-white/40 mt-2">You can block specific dates any time from your portal.</p>
+              <p className="text-xs text-white/70 mt-2">You can block specific dates any time from your portal.</p>
             </div>
             <label className="flex items-start gap-3 rounded-xl border border-[#C8A96A]/20 bg-black/40 p-4 text-xs leading-relaxed text-white/65 cursor-pointer">
               <input type="checkbox" className="mt-1 accent-[#C8A96A]" checked={agree} onChange={(e) => setAgree(e.target.checked)} />

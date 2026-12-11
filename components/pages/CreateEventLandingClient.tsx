@@ -46,6 +46,134 @@ const STEPS = [
   { icon: Wallet, title: "Receive Payouts", text: "Connect Stripe once — ticket sales go to your Stripe account and Stripe pays out to your bank." }
 ];
 
+/* ---------- Tropica vs. Eventbrite vs. POSH ----------
+ * true = available now (green check). Strings are shown as neutral text — never red X marks.
+ * Only mark a Tropica feature true once it actually works; use "Coming soon" / "Planned" until then.
+ * Competitor wording is deliberately neutral; re-check it against their official sites before changing it. */
+type CompareCell = true | string;
+const COMPETITORS = ["Eventbrite", "POSH"] as const;
+const COMPARISON: { feature: string; tropica: CompareCell; others: [CompareCell, CompareCell] }[] = [
+  { feature: "Online ticket sales", tropica: true, others: [true, true] },
+  { feature: "Free event RSVPs", tropica: true, others: [true, true] },
+  { feature: "QR-code ticketing", tropica: true, others: [true, true] },
+  { feature: "Event management", tropica: true, others: [true, true] },
+  { feature: "Access to a physical event venue", tropica: true, others: ["Not a core service", "Not a core service"] },
+  { feature: "Access to partner venues", tropica: "Coming soon", others: ["Not a core service", "Not a core service"] },
+  { feature: "DJs, chefs, and photographers marketplace", tropica: "Coming soon", others: ["Not a core service", "Not a core service"] },
+  { feature: "Personalized local promoter support", tropica: "Planned", others: ["Platform support", "Promoter support"] },
+  { feature: "NYC-focused venue and event ecosystem", tropica: true, others: ["Broader marketplace", "Broader marketplace"] }
+];
+
+const SELLING_POINTS = [
+  { title: "Everything in One Place", text: "Create your event, manage RSVPs, sell tickets, and explore venue options through Tropica." },
+  { title: "Your Event. Your Way.", text: "Host your event at your own location or explore Tropica's Brooklyn event space and future partner venues." },
+  {
+    title: "Built for Independent Promoters",
+    text: "Whether you're organizing a birthday celebration, networking event, party, or ticketed experience, Tropica is building tools to help you grow."
+  }
+];
+
+const CompareValue = ({ value, highlight }: { value: CompareCell; highlight?: boolean }) =>
+  value === true ? (
+    <span className="inline-flex w-7 h-7 rounded-full bg-[#1F6B4A] items-center justify-center" aria-label="Included">
+      <Check className="w-4 h-4 text-white" strokeWidth={3} />
+    </span>
+  ) : (
+    <span
+      className={
+        highlight
+          ? "inline-block rounded-full bg-[#1F6B4A]/10 border border-[#1F6B4A]/30 px-3 py-1 font-label text-[10px] uppercase tracking-[0.15em] font-black text-[#1F6B4A]"
+          : "text-sm text-[#4A564F]"
+      }
+    >
+      {value}
+    </span>
+  );
+
+const ComparisonSection = ({ createHref }: { createHref: string }) => (
+  <section className="bg-[#EFE6D6] border-y border-[#C5A46D]/30">
+    <div className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto">
+      <div className="text-center mb-10 md:mb-14">
+        <span className={EYEBROW}>More Than Ticketing. Your Complete Event Partner.</span>
+        <h2 className="mt-3 font-headline text-3xl md:text-5xl text-[#0F2D24]">
+          Why Choose Tropica Over <span className="italic">Eventbrite or POSH?</span>
+        </h2>
+        <div className={GOLD_RULE} />
+        <p className="mt-6 text-[#3A4740] md:text-lg max-w-2xl mx-auto">
+          Tropica brings ticketing, RSVPs, venue access, and event planning resources together in one place.
+        </p>
+      </div>
+
+      {/* Desktop / tablet: table with the Tropica column highlighted */}
+      <div className="hidden md:block rounded-2xl border border-[#C5A46D]/40 bg-[#F7F1E6] shadow-sm overflow-hidden">
+        <table className="w-full text-left">
+          <thead>
+            <tr className="border-b border-[#0F2D24]/10">
+              <th className="px-6 py-5 font-label text-[11px] uppercase tracking-[0.2em] text-[#8A6A33] font-bold">Features</th>
+              <th className="px-6 py-5 text-center bg-[#1F6B4A]/10 font-headline text-xl text-[#0F2D24]">Tropica</th>
+              {COMPETITORS.map((c) => (
+                <th key={c} className="px-6 py-5 text-center font-headline text-lg text-[#3A4740]">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#0F2D24]/10">
+            {COMPARISON.map(({ feature, tropica, others }) => (
+              <tr key={feature}>
+                <td className="px-6 py-4 text-[15px] font-medium text-[#0F2D24]">{feature}</td>
+                <td className="px-6 py-4 text-center bg-[#1F6B4A]/10">
+                  <CompareValue value={tropica} highlight />
+                </td>
+                {others.map((v, i) => (
+                  <td key={COMPETITORS[i]} className="px-6 py-4 text-center">
+                    <CompareValue value={v} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile: one stacked card per feature */}
+      <div className="md:hidden space-y-3">
+        {COMPARISON.map(({ feature, tropica, others }) => (
+          <div key={feature} className="rounded-2xl border border-[#C5A46D]/40 bg-[#F7F1E6] p-4 shadow-sm">
+            <h3 className="font-headline text-lg text-[#0F2D24] mb-3">{feature}</h3>
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#1F6B4A]/10 px-3 py-2.5">
+              <span className="font-label text-[11px] uppercase tracking-[0.2em] font-black text-[#0F2D24]">Tropica</span>
+              <CompareValue value={tropica} highlight />
+            </div>
+            {others.map((v, i) => (
+              <div key={COMPETITORS[i]} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <span className="font-label text-[11px] uppercase tracking-[0.2em] font-bold text-[#4A564F]">{COMPETITORS[i]}</span>
+                <CompareValue value={v} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 md:mt-10 flex justify-center">
+        <NavSpinnerLink href={createHref} className={GREEN_BTN}>
+          Create Your Event
+        </NavSpinnerLink>
+      </div>
+
+      <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+        {SELLING_POINTS.map(({ title, text }) => (
+          <div key={title} className={CARD}>
+            <div className="w-10 h-0.5 bg-[#1F6B4A] mb-4" />
+            <h3 className="font-headline text-xl md:text-2xl text-[#0F2D24] mb-2">{title}</h3>
+            <p className="text-[15px] md:text-sm font-medium leading-relaxed text-[#3A4740]">{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 const FAQS = [
   {
     q: "Do I have to host my event at Tropica?",
@@ -297,6 +425,9 @@ export default function CreateEventLandingClient() {
         </div>
       </section>
 
+      {/* 2b. Tropica vs. Eventbrite vs. POSH */}
+      <ComparisonSection createHref={links.create} />
+
       {/* 3. Pricing & ticketing fees — soft beige */}
       <section id="ticket-pricing" className={`scroll-mt-24 bg-[#E8DDCA]`}>
         <div className="py-14 md:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto">
@@ -401,9 +532,11 @@ export default function CreateEventLandingClient() {
       <section className={`bg-[#F7F1E6]`}>
         <div className="py-14 md:py-20 px-5 sm:px-8 md:px-12 max-w-4xl mx-auto text-center">
           <h2 className="font-headline text-3xl md:text-5xl text-[#0F2D24]">
-            Ready to <span className="italic">Sell Tickets?</span>
+            Ready to Create Your <span className="italic">Next Event?</span>
           </h2>
-          <p className="mt-4 mb-8 text-[#3A4740] md:text-lg">Create your event in minutes and share your ticket link anywhere.</p>
+          <p className="mt-4 mb-8 text-[#3A4740] md:text-lg">
+            From your first RSVP to your final ticket sale, Tropica is here to help you bring your event to life.
+          </p>
           <div className="flex justify-center">
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
               <NavSpinnerLink href={links.create} className={GREEN_BTN}>

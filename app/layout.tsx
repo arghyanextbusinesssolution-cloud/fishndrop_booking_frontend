@@ -7,6 +7,7 @@ import { AuthInitializer } from "@/components/shared/AuthInitializer";
 import { AttributionInitializer } from "@/components/shared/AttributionInitializer";
 import PageLoader from "@/components/shared/PageLoader";
 import Script from "next/script";
+import { siteJsonLd, toJsonLd } from "@/lib/seo/venueSchema";
 
 const newsreader = Newsreader({
   variable: "--font-newsreader",
@@ -80,6 +81,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <AttributionInitializer />
         </Suspense>
         <AuthInitializer />
+        {/* Business details for search engines and AI assistants (schema.org EventVenue / LocalBusiness) */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(siteJsonLd()) }} />
         {children}
         <Toaster position="top-right" />
 

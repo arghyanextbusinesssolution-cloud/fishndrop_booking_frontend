@@ -83,7 +83,7 @@ export function RegisterForm() {
             placeholder="At least 6 characters"
             className={tropicaInput}
           />
-          <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPassword((v) => !v)} className="text-white/45 hover:text-white cursor-pointer">
+          <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPassword((v) => !v)} className="text-white/70 hover:text-white cursor-pointer">
             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
@@ -91,7 +91,7 @@ export function RegisterForm() {
 
       <div>
         <label htmlFor="phone" className={tropicaLabel}>
-          Phone <span className="normal-case tracking-normal font-medium text-white/35">(optional)</span>
+          Phone <span className="normal-case tracking-normal font-medium text-white/70">(optional)</span>
         </label>
         <div className={tropicaField}>
           <Smartphone className="w-4 h-4 text-[#C8A96A]/70 shrink-0" />

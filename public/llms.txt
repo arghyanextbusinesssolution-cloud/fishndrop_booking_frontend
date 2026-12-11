@@ -1,0 +1,44 @@
+# Tropica
+
+> Tropica is a private tropical-garden event venue at 1007 Hegeman Avenue, Brooklyn, NY 11208 (East New York). You rent the whole venue — no other parties — for birthday parties, baby showers, bridal showers, graduations, corporate and networking events, repasses, celebrations of life and private celebrations. Tropica also runs an online ticketing platform where promoters create events, sell tickets or free RSVPs and check guests in with QR codes.
+
+## Key facts
+
+- Address: 1007 Hegeman Avenue, Brooklyn, NY 11208
+- Phone: 1-866-990-7422 · Email: Bookings@tropica.nyc
+- Capacity: up to 25 guests seated or up to 50 standing; no guest minimum
+- Price: $800 flat for the whole venue for the first 5 hours (same price for any group size up to 50); extra hours $125 each, up to 12 hours total
+- Deposit: $300 holds the date and counts toward the total; balance due 72 hours before the event
+- Included: the whole private venue, two large-screen TVs, two complimentary bottles of champagne, surround-sound speakers with Bluetooth or DJ hookup, an on-site helper for cleanup and guest support
+- Add-ons: DJ $300 for up to 5 hours; photography $300 for 2 hours (about 50 edited photos); partner catering (Caribbean, soul food, Mexican) quoted separately; outside decorations allowed
+- Hours: events start on the hour from 10 AM to 11 PM and end by 3 AM
+- Setting: living greenery and red blooms floor to ceiling, timber roof strung with lights, velvet seating, marble-and-gold tables, red-carpet entrance
+- Booking: check dates and book online; virtual tours and in-person walkthroughs available
+
+Prices are current defaults and can change; the booking page always shows the live price.
+
+## Book and visit
+
+- [Book the venue / check a date](https://www.tropica.nyc/book-venue/): online availability and booking
+- [Book a walkthrough](https://www.tropica.nyc/book-tour/): schedule a visit
+- [Photo gallery](https://www.tropica.nyc/gallery/): photos of the space
+- [Reserve a table](https://www.tropica.nyc/book-table/)
+- [About Tropica](https://www.tropica.nyc/about/)
+
+## Celebrate in Brooklyn
+
+- [Birthday party venue in Brooklyn](https://www.tropica.nyc/celebrate/birthday-party-venue-brooklyn/)
+- [Baby shower & bridal shower venue in Brooklyn](https://www.tropica.nyc/celebrate/baby-shower-venue-brooklyn/)
+- [Private event space in Brooklyn](https://www.tropica.nyc/celebrate/private-event-space-brooklyn/)
+- [Corporate & networking event venue in Brooklyn](https://www.tropica.nyc/celebrate/corporate-event-venue-brooklyn/)
+- [Things to do in Brooklyn to celebrate](https://www.tropica.nyc/celebrate/things-to-do-in-brooklyn-to-celebrate/)
+
+## Events and ticketing
+
+- [Upcoming events](https://www.tropica.nyc/events/): ticketed parties and events
+- [Create an event / sell tickets](https://www.tropica.nyc/create-event/): for promoters and hosts; 5% platform fee per paid ticket plus Stripe processing
+
+## Optional
+
+- [Blog](https://www.tropica.nyc/blog/)
+- [Terms](https://www.tropica.nyc/terms/)

@@ -118,7 +118,7 @@ export default function PartnerLoginPage() {
               type="button"
               aria-label="Toggle password visibility"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-white/45 hover:text-white cursor-pointer"
+              className="text-white/70 hover:text-white cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -131,7 +131,7 @@ export default function PartnerLoginPage() {
         </button>
       </form>
 
-      <div className="p-4 rounded-2xl bg-black/35 border border-[#C8A96A]/15 space-y-1.5 text-xs text-white/55">
+      <div className="p-4 rounded-2xl bg-black/35 border border-[#C8A96A]/15 space-y-1.5 text-xs text-white/85">
         <div className="flex items-center gap-2 font-bold text-white/80">
           <UserCheck className="w-4 h-4 text-[#C8A96A]" />
           <span>Need account access?</span>

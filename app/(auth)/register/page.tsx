@@ -17,7 +17,7 @@ export default function RegisterPage() {
               Sign in
             </Link>
           </p>
-          <p className="text-[10px] text-white/35 flex items-center justify-center gap-1.5">
+          <p className="text-[10px] text-white/70 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Your details are never shared outside Tropica.
           </p>
         </div>

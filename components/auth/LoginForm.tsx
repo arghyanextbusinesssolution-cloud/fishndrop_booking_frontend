@@ -123,7 +123,7 @@ export function LoginForm() {
               type="button"
               aria-label="Toggle password visibility"
               onClick={() => setShowPassword((v) => !v)}
-              className="text-white/45 hover:text-white cursor-pointer"
+              className="text-white/70 hover:text-white cursor-pointer"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
@@ -149,7 +149,7 @@ export function LoginForm() {
           </div>
           <div>
             <span className="text-[#E0C68E] text-sm font-bold group-hover:text-white transition-colors">Sign in with a text code</span>
-            <p className="text-[11px] text-white/50 mt-0.5">We&apos;ll send a 4-digit code to your phone.</p>
+            <p className="text-[11px] text-white/85 mt-0.5">We&apos;ll send a 4-digit code to your phone.</p>
           </div>
         </div>
         <ArrowRight className="w-4 h-4 text-[#C8A96A] group-hover:translate-x-1 transition-transform shrink-0 ml-2" />

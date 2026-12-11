@@ -18,8 +18,6 @@ import {
   Mail,
   Smartphone,
   Globe,
-  DollarSign,
-  QrCode,
   Calendar,
   Loader2,
   RefreshCw,
@@ -255,7 +253,7 @@ export default function PromoterRegisterPage() {
       size="xl"
       tagline="Partner & Organizer Portal"
       eyebrow={activeTab === "signup" ? "Become an event organizer" : "Welcome back, organizer"}
-      title={activeTab === "signup" ? "Event Organizer sign up" : "Event Organizer sign in"}
+      title={activeTab === "signup" ? "Event Organizer Sign Up" : "Event Organizer Sign In"}
       subtitle="Verify with a text code from your US, Canada or India number. Sell tickets and get paid out through Stripe Connect."
       footer={
         <div className="space-y-2 text-center">
@@ -277,20 +275,6 @@ export default function PromoterRegisterPage() {
         </div>
       }
     >
-      {/* Perks */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {[
-          { Icon: Smartphone, label: "OTP sign in" },
-          { Icon: DollarSign, label: "Direct payouts" },
-          { Icon: QrCode, label: "QR door passes" },
-          { Icon: ShieldCheck, label: "Verified partners" }
-        ].map(({ Icon, label }) => (
-          <div key={label} className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C8A96A]/20 bg-black/35 px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-white/70">
-            <Icon className="w-3.5 h-3.5 text-[#C8A96A] shrink-0" /> {label}
-          </div>
-        ))}
-      </div>
-
       <div>
           {/* Success State */}
           {registrationSuccess ? (
@@ -302,7 +286,7 @@ export default function PromoterRegisterPage() {
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm sm:text-base font-semibold max-w-md mx-auto shadow-inner">
                 Our employee will verify your data and then we will notify you.
               </div>
-              <p className="text-white/60 text-xs max-w-md mx-auto">
+              <p className="text-white/85 text-xs max-w-md mx-auto">
                 Your account is inactive pending verification. Redirecting to your Application Status...
               </p>
               <div className="flex justify-center pt-2">
@@ -323,7 +307,7 @@ export default function PromoterRegisterPage() {
                     "w-1/2 py-2.5 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition-all duration-200 cursor-pointer",
                     activeTab === "signup"
                       ? "bg-gradient-to-b from-[#F1D9A0] to-[#C8A96A] text-[#1a1208] shadow-md shadow-[#C8A96A]/25"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/85 hover:text-white"
                   )}
                 >
                   Sign up
@@ -338,7 +322,7 @@ export default function PromoterRegisterPage() {
                     "w-1/2 py-2.5 rounded-lg font-label text-xs uppercase tracking-wider font-bold transition-all duration-200 cursor-pointer",
                     activeTab === "login"
                       ? "bg-gradient-to-b from-[#F1D9A0] to-[#C8A96A] text-[#1a1208] shadow-md shadow-[#C8A96A]/25"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/85 hover:text-white"
                   )}
                 >
                   Sign in
@@ -352,7 +336,7 @@ export default function PromoterRegisterPage() {
                     <h3 className="font-headline text-xl text-white font-bold">
                       {activeTab === "signup" ? "1. Verify Phone Number" : "Sign In with Mobile OTP"}
                     </h3>
-                    <p className="text-xs text-white/50">
+                    <p className="text-xs text-white/85">
                       We support US (+1), Canada (+1), India (+91), and international numbers.
                     </p>
                   </div>
@@ -429,7 +413,7 @@ export default function PromoterRegisterPage() {
                           SMS Verification
                         </span>
                         <h4 className="font-headline text-2xl text-white">Enter 4-Digit Code</h4>
-                        <p className="text-xs text-white/60">
+                        <p className="text-xs text-white/85">
                           We sent a 4-digit code to <strong className="text-white font-mono">{fullPhone}</strong>
                         </p>
                       </div>
@@ -470,7 +454,7 @@ export default function PromoterRegisterPage() {
                         )}
                       </button>
 
-                      <div className="flex items-center justify-between text-xs text-white/50 pt-2 border-t border-white/5">
+                      <div className="flex items-center justify-between text-xs text-white/85 pt-2 border-t border-white/5">
                         <button
                           type="button"
                           onClick={() => {
@@ -512,7 +496,7 @@ export default function PromoterRegisterPage() {
                     <button
                       type="button"
                       onClick={() => setIsPhoneVerified(false)}
-                      className="text-xs text-white/50 hover:text-white underline cursor-pointer"
+                      className="text-xs text-white/85 hover:text-white underline cursor-pointer"
                     >
                       Change
                     </button>
@@ -520,7 +504,7 @@ export default function PromoterRegisterPage() {
 
                   <div className="space-y-1 pb-2 border-b border-[#C8A96A]/15">
                     <h3 className="font-headline text-xl text-white font-bold">2. Partner &amp; Organizer Details</h3>
-                    <p className="text-xs text-white/50">Complete your profile to create your event organizer account.</p>
+                    <p className="text-xs text-white/85">Complete your profile to create your event organizer account.</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -607,7 +591,7 @@ export default function PromoterRegisterPage() {
                         Government Photo ID Verification
                       </span>
                     </div>
-                    <p className="text-xs text-white/60 font-body">
+                    <p className="text-xs text-white/85 font-body">
                       Upload a government-issued photo ID (Driver&apos;s License or Passport) for verified payout onboarding.
                     </p>
 

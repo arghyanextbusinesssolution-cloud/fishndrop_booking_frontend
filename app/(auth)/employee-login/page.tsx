@@ -75,7 +75,7 @@ export default function EmployeeLoginPage() {
   return (
     <TropicaAuthShell
       eyebrow="Staff & Operations"
-      title="Employee sign in"
+      title="Employee Sign In"
       subtitle="Verify promoter applications, check tickets and manage bookings."
       footer={
         <div className="flex items-center justify-between">
@@ -94,7 +94,7 @@ export default function EmployeeLoginPage() {
             Employee email
           </label>
           <div className={tropicaField}>
-            <Mail className="w-4 h-4 text-[#C8A96A]/70 shrink-0" />
+            <Mail className="w-4 h-4 text-[#E0C68E] shrink-0" />
             <input
               id="employee-email"
               type="email"
@@ -113,7 +113,7 @@ export default function EmployeeLoginPage() {
             Password
           </label>
           <div className={tropicaField}>
-            <Lock className="w-4 h-4 text-[#C8A96A]/70 shrink-0" />
+            <Lock className="w-4 h-4 text-[#E0C68E] shrink-0" />
             <input
               id="employee-password"
               type={showPassword ? "text" : "password"}
@@ -128,7 +128,7 @@ export default function EmployeeLoginPage() {
               type="button"
               aria-label="Toggle password visibility"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-white/45 hover:text-white cursor-pointer"
+              className="text-white/75 hover:text-white cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -141,8 +141,8 @@ export default function EmployeeLoginPage() {
         </button>
       </form>
 
-      <div className="p-4 rounded-2xl bg-black/35 border border-[#C8A96A]/15 space-y-1.5 text-xs text-white/55">
-        <div className="flex items-center gap-2 font-bold text-white/80">
+      <div className="p-4 rounded-2xl bg-black/35 border border-[#C8A96A]/15 space-y-1.5 text-sm text-white/85">
+        <div className="flex items-center gap-2 font-bold text-white">
           <UserCheck className="w-4 h-4 text-[#C8A96A]" />
           <span>Need account access?</span>
         </div>

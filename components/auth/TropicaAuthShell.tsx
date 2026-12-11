@@ -16,19 +16,19 @@ import { cn } from "@/lib/utils";
 export const tropicaField =
   "flex items-center gap-2.5 rounded-xl bg-black/55 border border-[#C8A96A]/30 px-3.5 transition-all focus-within:border-[#E0C68E] focus-within:shadow-[0_0_0_3px_rgba(200,169,106,0.15)]";
 export const tropicaInput =
-  "w-full min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/30";
+  "w-full min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-white/55";
 export const tropicaInputBare =
-  "w-full rounded-xl bg-black/55 border border-[#C8A96A]/30 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 transition-all focus:border-[#E0C68E] focus:shadow-[0_0_0_3px_rgba(200,169,106,0.15)]";
-export const tropicaLabel = "block text-[11px] font-bold uppercase tracking-[0.18em] text-[#E0C68E]/80 mb-1.5";
+  "w-full rounded-xl bg-black/55 border border-[#C8A96A]/30 px-4 py-3 text-sm text-white outline-none placeholder:text-white/55 transition-all focus:border-[#E0C68E] focus:shadow-[0_0_0_3px_rgba(200,169,106,0.15)]";
+export const tropicaLabel = "block text-[11px] font-bold uppercase tracking-[0.18em] text-[#F1D9A0] mb-1.5";
 export const tropicaGoldButton =
   "w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#F1D9A0] via-[#D9B872] to-[#B8934E] text-[#1a1208] text-xs font-black uppercase tracking-[0.18em] shadow-[0_8px_28px_-6px_rgba(224,184,110,0.6),inset_0_1px_0_rgba(255,245,215,0.7)] hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
 export const tropicaOtpInput =
-  "w-full text-center tracking-[0.6em] font-mono text-3xl font-black text-[#F1D9A0] rounded-xl bg-black/55 border border-[#C8A96A]/30 focus:border-[#E0C68E] focus:shadow-[0_0_0_3px_rgba(200,169,106,0.15)] py-3 outline-none placeholder:text-white/20";
+  "w-full text-center tracking-[0.6em] font-mono text-3xl font-black text-[#F1D9A0] rounded-xl bg-black/55 border border-[#C8A96A]/30 focus:border-[#E0C68E] focus:shadow-[0_0_0_3px_rgba(200,169,106,0.15)] py-3 outline-none placeholder:text-white/40";
 /** Selectable pill (e.g. country code). */
 export const tropicaChip = (active: boolean) =>
   cn(
     "flex-1 rounded-xl border py-2 text-xs font-bold cursor-pointer transition-all",
-    active ? "border-[#E0C68E] bg-[#C8A96A]/15 text-[#F1D9A0] shadow-[0_0_14px_-4px_rgba(224,184,110,0.6)]" : "border-[#C8A96A]/20 bg-black/40 text-white/60 hover:text-white"
+    active ? "border-[#E0C68E] bg-[#C8A96A]/15 text-[#F1D9A0] shadow-[0_0_14px_-4px_rgba(224,184,110,0.6)]" : "border-[#C8A96A]/20 bg-black/40 text-white/85 hover:text-white"
   );
 export const tropicaGhostButton =
   "w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#C8A96A]/40 bg-black/40 text-[#E0C68E] text-xs font-bold uppercase tracking-[0.15em] hover:bg-[#C8A96A]/10 hover:border-[#E0C68E] transition-all cursor-pointer";
@@ -212,7 +212,7 @@ function TropicaLogo({ tagline, linked = true }: { tagline: string; linked?: boo
       <div className="relative h-20 w-36 sm:h-24 sm:w-44 drop-shadow-[0_0_18px_rgba(255,190,90,0.45)] transition-transform duration-300 group-hover:scale-105">
         <Image src="/tropica-logo.png" alt="Tropica" fill priority className="object-contain" />
       </div>
-      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.45em] text-[#E0C68E]/85 text-center">{tagline}</span>
+      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.45em] text-[#F1D9A0] text-center">{tagline}</span>
     </>
   );
   return linked ? (
@@ -256,7 +256,7 @@ function GoldCard({ eyebrow, title, subtitle, footer, width, as: H = "h1", onClo
           onClick={onClose}
           disabled={closeDisabled}
           aria-label="Close"
-          className="absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-40"
+          className="absolute top-3.5 right-3.5 z-10 p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-40"
         >
           <X className="w-5 h-5" />
         </button>
@@ -266,12 +266,12 @@ function GoldCard({ eyebrow, title, subtitle, footer, width, as: H = "h1", onClo
         <div className="text-center space-y-2">
           {eyebrow && <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.35em] text-[#E0C68E] px-6">{eyebrow}</p>}
           <H className="font-headline text-3xl sm:text-4xl font-bold text-white">{title}</H>
-          {subtitle && <p className="text-xs sm:text-sm text-white/60 max-w-sm mx-auto">{subtitle}</p>}
+          {subtitle && <p className="text-sm sm:text-base text-white/90 max-w-sm mx-auto">{subtitle}</p>}
         </div>
 
         {children}
 
-        {footer && <div className="pt-5 border-t border-[#C8A96A]/15 text-xs text-white/55">{footer}</div>}
+        {footer && <div className="pt-5 border-t border-[#C8A96A]/15 text-sm text-white/85">{footer}</div>}
       </div>
     </div>
   );
@@ -342,7 +342,7 @@ export function TropicaPopup({ eyebrow, title, subtitle, footer, tagline = "Priv
 /** "──── OR ────" divider that sits on the transparent card. */
 export function TropicaDivider({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+    <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.25em] text-white/70">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C8A96A]/30" />
       {label}
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C8A96A]/30" />
